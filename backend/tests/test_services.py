@@ -787,6 +787,78 @@ def test_medicine_service_catalog_queries(app):
     assert isinstance(featured, list)
 
 
+def test_prescription_endpoint_security(client, app):
+    import json
+    import os
+    from models.order import Order
+    from models.customer import Customer
+    from auth.jwt_utils import generate_customer_token, generate_staff_token
+
+    # Setup dummy prescription file in UPLOAD_ROOT
+    upload_root = os.path.join(app.root_path, "uploads", "prescriptions")
+    os.makedirs(upload_root, exist_ok=True)
+    dummy_file = os.path.join(upload_root, "test_rx.png")
+    with open(dummy_file, "wb") as f:
+        f.write(b"\x89PNG\r\n\x1a\nfakeimagecontent")
+
+    # Setup two customers and an order for customer A
+    cust_a = Customer(name="Customer A", email="custa@example.com", phone="9000000001")
+    cust_a.set_password("Secret123!")
+    cust_b = Customer(name="Customer B", email="custb@example.com", phone="9000000002")
+    cust_b.set_password("Secret123!")
+    db.session.add_all([cust_a, cust_b])
+    db.session.commit()
+
+    order = Order(
+        customer_id=cust_a.customer_id,
+        total_amount=100.0,
+        status="Processing",
+        shipping_address="123 Health Street, City",
+        prescription_file_path=json.dumps([dummy_file])
+    )
+    db.session.add(order)
+    db.session.commit()
+
+    token_a = generate_customer_token({"customer_id": cust_a.customer_id, "email": cust_a.email})
+    token_b = generate_customer_token({"customer_id": cust_b.customer_id, "email": cust_b.email})
+    staff_token = generate_staff_token({"user_id": 1, "username": "admin", "role": "Admin"})
+
+    # 1. Unauthenticated request -> 401
+    resp_anon = client.get(f"/api/prescriptions/{order.order_id}/pages/0")
+    assert resp_anon.status_code == 401
+
+    # 2. Customer B requesting Customer A's file -> 403
+    resp_b = client.get(
+        f"/api/prescriptions/{order.order_id}/pages/0",
+        headers={"Authorization": f"Bearer {token_b}"}
+    )
+    assert resp_b.status_code == 403
+
+    # 3. Customer A requesting Customer A's file -> 200
+    resp_a = client.get(
+        f"/api/prescriptions/{order.order_id}/pages/0",
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_a.status_code == 200
+    assert "private" in resp_a.headers.get("Cache-Control", "")
+
+    # 4. Staff requesting Customer A's file -> 200
+    resp_staff = client.get(
+        f"/api/prescriptions/{order.order_id}/pages/0",
+        headers={"Authorization": f"Bearer {staff_token}"}
+    )
+    assert resp_staff.status_code == 200
+
+    resp_a.close()
+    resp_staff.close()
+    # Clean up file
+    try:
+        if os.path.exists(dummy_file):
+            os.remove(dummy_file)
+    except Exception:
+        pass
+
+
 
 
 

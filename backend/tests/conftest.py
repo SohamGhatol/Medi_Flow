@@ -1,5 +1,14 @@
 import pytest
 import os
+import werkzeug
+
+if not hasattr(werkzeug, "__version__"):
+    try:
+        import importlib.metadata
+        werkzeug.__version__ = importlib.metadata.version("werkzeug")
+    except Exception:
+        werkzeug.__version__ = "3.1.3"
+
 from app import create_app
 from config import TestingConfig
 from models import db

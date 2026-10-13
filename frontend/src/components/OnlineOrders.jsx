@@ -39,6 +39,28 @@ const OnlineOrders = () => {
   });
 
   const [prescriptionPageIndex, setPrescriptionPageIndex] = useState(0);
+  const [prescriptionBlobUrl, setPrescriptionBlobUrl] = useState(null);
+
+  useEffect(() => {
+    let activeUrl = null;
+    if (selectedOrder && selectedOrder.prescription_uploaded) {
+      staffOrderService.getPrescriptionBlob(selectedOrder.order_id, prescriptionPageIndex)
+        .then((blob) => {
+          activeUrl = URL.createObjectURL(blob);
+          setPrescriptionBlobUrl(activeUrl);
+        })
+        .catch(() => {
+          setPrescriptionBlobUrl(null);
+        });
+    } else {
+      setPrescriptionBlobUrl(null);
+    }
+    return () => {
+      if (activeUrl) {
+        URL.revokeObjectURL(activeUrl);
+      }
+    };
+  }, [selectedOrder, prescriptionPageIndex]);
 
   useEffect(() => {
     fetchOrders();
@@ -553,7 +575,7 @@ const OnlineOrders = () => {
                             </svg>
                             <p className="text-sm font-semibold text-slate-700 mb-3">PDF Prescription Document (Page {prescriptionPageIndex + 1})</p>
                             <a
-                              href={getUploadUrl(currentPath)}
+                              href={prescriptionBlobUrl || getUploadUrl(currentPath)}
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-sm"
@@ -564,10 +586,10 @@ const OnlineOrders = () => {
                         ) : (
                           <div className="w-full flex flex-col items-center">
                             <img 
-                              src={getUploadUrl(currentPath)}
+                              src={prescriptionBlobUrl || getUploadUrl(currentPath)}
                               alt={`Prescription Page ${prescriptionPageIndex + 1}`}
                               className="max-w-full h-auto max-h-[440px] object-contain rounded shadow-sm hover:scale-[1.02] transition-transform cursor-pointer"
-                              onClick={() => window.open(getUploadUrl(currentPath), '_blank')}
+                              onClick={() => window.open(prescriptionBlobUrl || getUploadUrl(currentPath), '_blank')}
                               onError={(e) => {
                                 e.target.onerror = null;
                                 e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23f8fafc" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%2394a3b8" font-family="sans-serif" font-size="16"%3EPrescription Image Not Available%3C/text%3E%3C/svg%3E';
@@ -575,7 +597,7 @@ const OnlineOrders = () => {
                             />
                             <div className="mt-3 flex justify-between w-full text-xs text-slate-500 px-1">
                               <a 
-                                href={getUploadUrl(currentPath)} 
+                                href={prescriptionBlobUrl || getUploadUrl(currentPath)} 
                                 target="_blank" 
                                 rel="noreferrer"
                                 className="text-indigo-600 hover:underline flex items-center font-medium"

@@ -19,4 +19,5 @@ export const customerOrderService = {
   track: (orderId) => customerOrderService.trackOrder(orderId),
   cancelOrder: (orderId) => customerApi.post(`/customer/orders/${orderId}/cancel`).then(unwrap),
   cancel: (orderId) => customerOrderService.cancelOrder(orderId),
+  getPrescriptionBlob: (id, pageIndex = 0) => customerApi.get(`/prescriptions/${id}/pages/${pageIndex}`, { responseType: 'blob' }),
 };

@@ -65,6 +65,7 @@ def _register_blueprints(app):
     from routes.customer_product_routes import customer_product_bp
     from routes.customer_cart_routes import customer_cart_bp
     from routes.customer_order_routes import customer_order_bp
+    from routes.prescription_routes import prescription_bp
 
     # Staff Portal Routes (keep existing url_prefix values unchanged)
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
@@ -82,6 +83,7 @@ def _register_blueprints(app):
     app.register_blueprint(replenishment_bp, url_prefix="/api/inventory/replenishment")
     app.register_blueprint(expiry_bp, url_prefix="/api/inventory/expiry")
     app.register_blueprint(dead_stock_bp, url_prefix="/api/inventory/dead-stock")
+    app.register_blueprint(prescription_bp)
 
     # Customer Portal Routes
     app.register_blueprint(customer_auth_bp, url_prefix="/api/customer")
@@ -94,11 +96,6 @@ def _register_static_routes(app):
     @app.route("/")
     def index():
         return {"message": "Medi-Flow Systems API - Smart Management. Better Health."}
-
-    @app.route("/uploads/prescriptions/<path:filename>")
-    def serve_prescription(filename):
-        uploads_dir = os.path.join(os.path.dirname(__file__), "uploads", "prescriptions")
-        return send_from_directory(uploads_dir, filename)
 
     @app.route("/uploads/medicines/<path:filename>")
     def serve_medicine_image(filename):
