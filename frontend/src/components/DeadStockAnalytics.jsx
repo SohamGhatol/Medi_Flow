@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { deadStockService } from '../services/deadStock.service';
+import StaffNavbar from './common/StaffNavbar';
 import { 
   AlertTriangle, Search, Filter, Calendar, TrendingDown,
   PackageX, IndianRupee, Clock, ShieldAlert, X
@@ -71,7 +72,9 @@ const DeadStockAnalytics = () => {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-slate-50">
+      <StaffNavbar activePage="dead-stock" />
+      <div className="p-6 max-w-7xl mx-auto">
       <div className="flex justify-between items-center mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">Inventory Intelligence</h1>
@@ -341,6 +344,7 @@ const DeadStockAnalytics = () => {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 };
