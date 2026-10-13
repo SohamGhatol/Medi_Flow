@@ -54,7 +54,7 @@ def scan_files(search_dir, pattern_str, file_exts=None, exclude_substrings=None,
     return matches
 
 print("==================================================================")
-print("Medi-Flow Systems: Full Stabilization & Verification Run (Phase 2)")
+print("Medi-Flow Systems: Full Stabilization & Verification Run (Phase 4)")
 print("==================================================================")
 
 # 1. Fresh DB
@@ -147,6 +147,11 @@ claim_rows = [
     ("11", "Chatbot model save, load & intent persistence", "PASS", "tests/test_services.py::test_chatbot_save_and_load_model verified"),
     ("12", "Branded PDF invoice generation for multi-item sale", "PASS", "tests/test_services.py::test_invoice_pdf_generation verified"),
     ("13", "Old data migration & backfill idempotent", "PASS", "tests/test_services.py::test_old_data_migration_and_backfill_invariance & migrations/4cefa63d7d3b"),
+    ("14", "Private prescription streaming & auth/role authorization", "PASS", "tests/test_services.py::test_prescription_endpoint_security verified (401 unauth, 403 other customer, Cache-Control: private, no-store)"),
+    ("15", "Upload magic byte sniffing, UUID isolation & mime whitelist", "PASS", "tests/test_services.py::test_upload_validation_security verified (spoofed ext rejected, 5-page cap enforced)"),
+    ("16", "Staff registration admin-only, rate limit & forgot-password no-token-leak", "PASS", "tests/test_services.py::test_auth_hardening_staff_register_and_forgot_password verified (401 unauth, 403 non-admin, no reset token leak)"),
+    ("17", "Payment verification idempotency & production simulated guard", "PASS", "tests/test_services.py::test_payment_hardening_idempotency_and_guard verified (PENDING_COD until delivery, RuntimeError in prod)"),
+    ("18", "Customer order isolation & cancellation lifecycle rules", "PASS", "tests/test_services.py::test_customer_order_isolation_and_cancellation_rules verified (404 for foreign order, 409 when Out for Delivery)"),
 ]
 
 table_header = "| # | Claim | Status | Proof / Evidence |\n|---|---|---|---|\n"
@@ -154,7 +159,7 @@ table_body = "\n".join(f"| {c[0]} | {c[1]} | **{c[2]}** | {c[3]} |" for c in cla
 add_report_section("7. Claim-by-Claim Proof Table", 0, table_header + table_body)
 
 # Write full VERIFICATION_REPORT.md
-report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 3)
+report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 4)
 
 Generated automatically on: {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}
 

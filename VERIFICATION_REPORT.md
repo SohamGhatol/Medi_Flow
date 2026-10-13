@@ -1,13 +1,13 @@
-# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 3)
+# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 4)
 
-Generated automatically on: 2026-10-13 17:56:39 UTC
+Generated automatically on: 2026-10-13 18:26:14 UTC
 
 This document contains real, unedited command execution outputs proving system behavior and architecture.
 
 ---
 
 ### 1. Fresh DB from Migrations & Seeding
-**Status:** PASS (Exit: 0, Duration: 4.54s)
+**Status:** PASS (Exit: 0, Duration: 7.93s)
 ```
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
@@ -24,7 +24,7 @@ Total catalog size: 75 medicines.
 ---
 
 ### 2. Migration Downgrade/Upgrade Round Trip
-**Status:** PASS (Exit: 0, Duration: 2.74s)
+**Status:** PASS (Exit: 0, Duration: 3.32s)
 ```
 Downgrade:
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
@@ -39,41 +39,42 @@ INFO  [alembic.runtime.migration] Running upgrade 4cefa63d7d3b -> d16e5312bce3, 
 ---
 
 ### 3. Backend Pytest & Code Coverage
-**Status:** PASS (Exit: 0, Duration: 6.67s)
+**Status:** PASS (Exit: 0, Duration: 9.93s)
 ```
-..........................                                               [100%]
+...............................                                          [100%]
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.10.1-final-0 _______________
 
 Name                                Stmts   Miss  Cover   Missing
 -----------------------------------------------------------------
 auth\__init__.py                        0      0   100%
-auth\decorators.py                     33     14    58%   12-16, 25-28, 37-41
-auth\jwt_utils.py                      27      5    81%   16, 22-25
+auth\decorators.py                     38      3    92%   15, 25, 47
+auth\jwt_utils.py                      27      1    96%   16
 routes\__init__.py                      0      0   100%
 routes\admin_routes.py                 68     21    69%   15, 23, 31-33, 41-43, 51-52, 62, 71, 78, 86-88, 96-98, 106-107
-routes\auth_routes.py                  20      7    65%   13-15, 21-23, 30
+routes\auth_routes.py                  25      4    84%   15-17, 35
 routes\chatbot_routes.py              159    123    23%   27-29, 34-155, 161-176, 182-195, 201-230, 236-258, 264-275, 281-303
 routes\chatbot_routes_v2.py           268    252     6%   27-418, 428-441, 447-452
 routes\chatbot_training_routes.py      94     64    32%   20-39, 45-50, 56-62, 68-73, 79-89, 95-103, 109-125, 132-140
-routes\customer_auth_routes.py         44     21    52%   13-15, 24-29, 49, 66-68, 75-81, 87-92, 102-107
+routes\customer_auth_routes.py         53     20    62%   17-19, 29-34, 54, 71-73, 80-86, 96-103, 111-116
 routes\customer_cart_routes.py         45     22    51%   13-14, 21-35, 42-51, 58-59, 66-67, 74-75
-routes\customer_order_routes.py        49     24    51%   12-15, 22-39, 53-54, 61-62, 69-70, 77-78, 85-86
+routes\customer_order_routes.py        49     21    57%   12-15, 22-39, 53-54, 62, 69-70, 77-78
 routes\customer_product_routes.py      29     13    55%   10-21, 27, 33, 39, 45-49, 55-57
 routes\dead_stock_routes.py            14      3    79%   16-18
 routes\demand_routes.py                25     12    52%   12-17, 24-28, 35-37
 routes\expiry_routes.py                16      4    75%   13-14, 22-23
 routes\medicine_routes.py              62     25    60%   13-22, 29-30, 38-40, 47-48, 56-58, 66-68, 76-78, 89-90, 97-98
+routes\prescription_routes.py          46     11    76%   14, 21, 29, 38, 48-51, 54-55, 58
 routes\purchase_routes.py              34     14    59%   14-23, 31-33, 44-45, 53-56
 routes\replenishment_routes.py         19      5    74%   15-16, 24-26
 routes\report_routes.py                40     16    60%   14-15, 22-25, 32-34, 41-42, 49-50, 60-62
 routes\sales_routes.py                 40     21    48%   15-20, 27-53, 65-66, 73-76
 routes\staff_order_routes.py           82     43    48%   16-27, 34-35, 42-56, 64-75, 86-87, 94-95, 102-115, 126-132, 139-140, 147-148
 routes\supplier_routes.py              38     13    66%   15-17, 24-25, 33-35, 43-45, 53-54
-services\admin_service.py             122     70    43%   9-10, 22-25, 35-61, 65-88, 92-102, 111-112, 126, 137, 151-153, 159, 164, 166, 171-173, 179, 185-187
+services\admin_service.py             122     59    52%   9-10, 22-25, 37, 40, 44, 59-61, 65-88, 92-102, 111-112, 126, 137, 151-153, 159, 164, 166, 171-173, 179, 185-187
 services\auth_service.py               13      7    46%   9-22
 services\cart_service.py               75     57    24%   12-50, 60-93, 97-113, 117-125, 129-130, 134
-services\customer_service.py           92     74    20%   12-59, 63-79, 83-97, 101-108, 112-120, 127-139
+services\customer_service.py           92     69    25%   12-59, 63-79, 83-97, 101-108, 114, 120, 127-139
 services\dead_stock_service.py        139    119    14%   41-268
 services\demand_service.py             95     79    17%   15-37, 41-106, 115-158, 165-196
 services\inventory_service.py         120     77    36%   29, 35, 57, 74-81, 102-129, 138-143, 148-158, 162-249, 256-268
@@ -81,8 +82,8 @@ services\invoice_service.py            88     15    83%   33, 75-81, 93-97, 117-
 services\medicine_service.py          269    157    42%   15, 21-34, 40, 48, 54, 56-65, 74-106, 153, 169, 174, 182-186, 212-260, 264-297, 301-305, 309-313, 340, 350, 353, 356, 359, 362, 365, 367, 409-413, 474-482, 494-512
 services\notification_service.py       51     19    63%   14, 37-38, 48-62, 70-71
 services\ocr_service.py                23     16    30%   14-31
-services\order_service.py             293    183    38%   35-57, 67-175, 182, 186, 189, 219-257, 261-292, 296-306, 310-318, 326-330, 334-338, 342, 345, 352-362, 408, 415, 492-511, 534-549, 559-580, 590-595
-services\payment_service.py            24      3    88%   13, 16, 20
+services\order_service.py             293    167    43%   36-58, 68-176, 183, 187, 190, 220-258, 271-281, 297-307, 311-319, 327-331, 335-339, 343, 346, 353-363, 409, 416, 497-512, 535-550, 560-581, 591-596
+services\payment_service.py            51      7    86%   15, 18, 22, 81-82, 86-87
 services\purchase_service.py          107     28    74%   16, 20, 24, 42, 46, 57, 60-65, 74, 78, 85, 93, 96, 116, 136-140, 143-147, 159
 services\replenishment_service.py      80     53    34%   18-132, 140-141, 144
 services\report_service.py            101     69    32%   42-100, 104-150, 162-163, 176-237
@@ -90,14 +91,14 @@ services\sales_query.py                 5      0   100%
 services\sales_service.py              82     31    62%   20, 39, 43, 47-48, 51, 93-94, 109-132, 136-137, 141-144
 services\supplier_service.py           52     13    75%   19, 26, 44, 47, 49, 51, 53, 57, 64-68
 -----------------------------------------------------------------
-TOTAL                                3037   1792    41%
-26 passed in 3.95s
+TOTAL                                3129   1753    44%
+31 passed in 6.96s
 ```
 
 ---
 
 ### 4. Ruff Linter & Vulture Dead Code Analysis
-**Status:** FAIL (Exit: 1, Duration: 0.33s)
+**Status:** FAIL (Exit: 1, Duration: 3.78s)
 ```
 Ruff:
 I001 [*] Import block is un-sorted or un-formatted
@@ -547,24 +548,27 @@ I001 [*] Import block is un-sorted or un-formatted
 1 | / from flask import Blueprint, request
 2 | | from services.auth_service import AuthService
 3 | | from services.admin_service import AdminService
-4 | | from auth.decorators import token_required
-5 | | from utils.responses import ok, created
+4 | | from auth.decorators import token_required, role_required
+5 | | from extensions import limiter
+6 | | from utils.responses import ok, created
   | |_______________________________________^
-6 |
-7 |   auth_bp = Blueprint('auth', __name__)
+7 |
+8 |   auth_bp = Blueprint('auth', __name__)
   |
 help: Organize imports
   |
 1 | from flask import Blueprint, request
   - from services.auth_service import AuthService
   - from services.admin_service import AdminService
+  - from auth.decorators import token_required, role_required
 2 +
-3 | from auth.decorators import token_required
+3 + from auth.decorators import role_required, token_required
+4 | from extensions import limiter
   - from utils.responses import ok, created
-4 + from services.admin_service import AdminService
-5 + from services.auth_service import AuthService
-6 + from utils.responses import created, ok
-7 |
+5 + from services.admin_service import AdminService
+6 + from services.auth_service import AuthService
+7 + from utils.responses import created, ok
+8 |
   |
 
 I001 [*] Import block is un-sorted or un-formatted
@@ -862,78 +866,86 @@ help: Organize imports
   |
 
 I001 [*] Import block is un-sorted or un-formatted
- --> routes\customer_auth_routes.py:1:1
-  |
-1 | / from flask import Blueprint, request, jsonify
-2 | | from auth.decorators import customer_token_required
-3 | | from services.customer_service import CustomerService
-4 | | from utils.responses import ok, created
-5 | | from errors import ValidationError
-  | |__________________________________^
-6 |
-7 |   customer_auth_bp = Blueprint('customer_auth', __name__)
-  |
+  --> routes\customer_auth_routes.py:1:1
+   |
+ 1 | / from flask import Blueprint, request, jsonify
+ 2 | | import logging
+ 3 | | from auth.decorators import customer_token_required
+ 4 | | from services.customer_service import CustomerService
+ 5 | | from services.notification_service import notifier
+ 6 | | from extensions import limiter
+ 7 | | from utils.responses import ok, created
+ 8 | | from errors import ValidationError
+   | |__________________________________^
+ 9 |
+10 |   logger = logging.getLogger(__name__)
+   |
 help: Organize imports
-  |
-  - from flask import Blueprint, request, jsonify
-1 + from flask import Blueprint, jsonify, request
-2 +
-3 | from auth.decorators import customer_token_required
-  - from services.customer_service import CustomerService
-  - from utils.responses import ok, created
-4 | from errors import ValidationError
-5 + from services.customer_service import CustomerService
-6 + from utils.responses import created, ok
-7 |
-  |
+   |
+   - from flask import Blueprint, request, jsonify
+1  | import logging
+2  +
+3  + from flask import Blueprint, jsonify, request
+4  +
+5  | from auth.decorators import customer_token_required
+6  + from errors import ValidationError
+7  + from extensions import limiter
+8  | from services.customer_service import CustomerService
+9  | from services.notification_service import notifier
+   - from extensions import limiter
+   - from utils.responses import ok, created
+   - from errors import ValidationError
+10 + from utils.responses import created, ok
+11 |
+   |
 
 F401 [*] `utils.responses.ok` imported but unused
- --> routes\customer_auth_routes.py:4:29
+ --> routes\customer_auth_routes.py:7:29
   |
-2 | from auth.decorators import customer_token_required
-3 | from services.customer_service import CustomerService
-4 | from utils.responses import ok, created
+5 | from services.notification_service import notifier
+6 | from extensions import limiter
+7 | from utils.responses import ok, created
   |                             ^^
-5 | from errors import ValidationError
+8 | from errors import ValidationError
   |
 help: Remove unused import
   |
-3 | from services.customer_service import CustomerService
+6 | from extensions import limiter
   - from utils.responses import ok, created
-4 | from errors import ValidationError
+7 | from errors import ValidationError
   |
 
 F401 [*] `utils.responses.created` imported but unused
- --> routes\customer_auth_routes.py:4:33
+ --> routes\customer_auth_routes.py:7:33
   |
-2 | from auth.decorators import customer_token_required
-3 | from services.customer_service import CustomerService
-4 | from utils.responses import ok, created
+5 | from services.notification_service import notifier
+6 | from extensions import limiter
+7 | from utils.responses import ok, created
   |                                 ^^^^^^^
-5 | from errors import ValidationError
+8 | from errors import ValidationError
   |
 help: Remove unused import
   |
-3 | from services.customer_service import CustomerService
+6 | from extensions import limiter
   - from utils.responses import ok, created
-4 | from errors import ValidationError
+7 | from errors import ValidationError
   |
 
 F401 [*] `errors.ValidationError` imported but unused
- --> routes\customer_auth_routes.py:5:20
-  |
-3 | from services.customer_service import CustomerService
-4 | from utils.responses import ok, created
-5 | from errors import ValidationError
-  |                    ^^^^^^^^^^^^^^^
-6 |
-7 | customer_auth_bp = Blueprint('customer_auth', __name__)
-  |
+  --> routes\customer_auth_routes.py:8:20
+   |
+ 6 | from extensions import limiter
+ 7 | from utils.responses import ok, created
+ 8 | from errors import ValidationError
+   |                    ^^^^^^^^^^^^^^^
+ 9 |
+10 | logger = logging.getLogger(__name__)
+   |
 help: Remove unused import: `errors.ValidationError`
   |
-4 | from utils.responses import ok, created
+7 | from utils.responses import ok, created
   - from errors import ValidationError
-5 |
+8 |
   |
 
 I001 [*] Import block is un-sorted or un-formatted
@@ -1091,6 +1103,31 @@ help: Organize imports
 2 +
 3 + from auth.decorators import role_required, token_required
 4 | from constants import Role
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> routes\prescription_routes.py:1:1
+  |
+1 | / import os
+2 | | from flask import Blueprint, current_app, send_from_directory, make_response
+3 | | from errors import NotFoundError, PermissionDeniedError, AuthenticationError
+4 | | from auth.jwt_utils import bearer_token_from_request, decode_token
+5 | | from models.order import Order
+  | |______________________________^
+6 |
+7 |   prescription_bp = Blueprint("prescriptions", __name__, url_prefix="/api/prescriptions")
+  |
+help: Organize imports
+  |
+1 | import os
+  - from flask import Blueprint, current_app, send_from_directory, make_response
+  - from errors import NotFoundError, PermissionDeniedError, AuthenticationError
+2 +
+3 + from flask import Blueprint, current_app, make_response, send_from_directory
+4 +
+5 | from auth.jwt_utils import bearer_token_from_request, decode_token
+6 + from errors import AuthenticationError, NotFoundError, PermissionDeniedError
+7 | from models.order import Order
   |
 
 I001 [*] Import block is un-sorted or un-formatted
@@ -1377,6 +1414,71 @@ help: Organize imports
   |
 
 I001 [*] Import block is un-sorted or un-formatted
+  --> services\order_service.py:1:1
+   |
+ 1 | / import json
+ 2 | | import os
+ 3 | | import secrets
+ 4 | | from datetime import datetime
+ 5 | |
+ 6 | | from sqlalchemy import or_
+ 7 | | from werkzeug.utils import secure_filename
+ 8 | |
+ 9 | | from constants import OrderStatus, PrescriptionStatus
+10 | | from errors import ConflictError, NotFoundError, ValidationError
+11 | | from models import db
+12 | | from models.batch import MedicineBatch, OrderBatchAllocation
+13 | | from models.customer import CartItem, Customer
+14 | | from models.medicine import Medicine
+15 | | from models.order import Order, OrderItem, OrderStatusHistory
+16 | | from models.prescription_ocr import PrescriptionMedicineExtraction, PrescriptionOCRResult
+17 | | from services.inventory_service import InventoryService
+18 | | from services.notification_service import notifier
+19 | | from services.ocr_service import start_ocr_async
+20 | | from utils.files import save_upload, MAX_FILES_PER_ORDER
+   | |________________________________________________________^
+21 |
+22 |   UPLOAD_FOLDER = 'uploads/prescriptions'
+   |
+help: Organize imports
+   |
+19 | from services.ocr_service import start_ocr_async
+   - from utils.files import save_upload, MAX_FILES_PER_ORDER
+20 + from utils.files import MAX_FILES_PER_ORDER, save_upload
+21 |
+   |
+
+F401 [*] `werkzeug.utils.secure_filename` imported but unused
+ --> services\order_service.py:7:28
+  |
+6 | from sqlalchemy import or_
+7 | from werkzeug.utils import secure_filename
+  |                            ^^^^^^^^^^^^^^^
+8 |
+9 | from constants import OrderStatus, PrescriptionStatus
+  |
+help: Remove unused import: `werkzeug.utils.secure_filename`
+  |
+6 | from sqlalchemy import or_
+  - from werkzeug.utils import secure_filename
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> services\payment_service.py:1:1
+  |
+1 | / from abc import ABC, abstractmethod
+2 | | import os
+  | |_________^
+help: Organize imports
+  |
+1 + import os
+2 | from abc import ABC, abstractmethod
+  - import os
+3 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
  --> services\supplier_service.py:1:1
   |
 1 | / from models import db
@@ -1411,8 +1513,8 @@ help: Replace with `Supplier.is_active`
    |
 note: This is an unsafe fix and may change runtime behavior
 
-Found 69 errors.
-[*] 53 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).
+Found 73 errors.
+[*] 57 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).
 
 Vulture:
 
@@ -1421,7 +1523,7 @@ Vulture:
 ---
 
 ### 5. Frontend Unit Tests & Production Build
-**Status:** PASS (Exit: 0, Duration: 19.14s)
+**Status:** PASS (Exit: 0, Duration: 38.55s)
 ```
 Tests:
 > msms-frontend@1.0.0 test
@@ -1431,23 +1533,23 @@ Tests:
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:36664) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:44112) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/httpClient.test.js
-(node:35416) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:39392) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/format.test.js
-(node:27892) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:50016) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/usePosCart.test.js
-(node:20852) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:39808) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/StatusBadge.test.js
 
 Test Suites: 4 passed, 4 total
 Tests:       12 passed, 12 total
 Snapshots:   0 total
-Time:        2.926 s
+Time:        7.695 s
 Ran all test suites.
 
 Build:
@@ -1502,8 +1604,8 @@ src\components\ExpiryDashboard.jsx
   Line 8:3:  'ShieldCheck' is defined but never used  no-unused-vars
 
 src\components\OnlineOrders.jsx
-  Line 45:6:   React Hook useEffect has a missing dependency: 'fetchOrders'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  Line 189:9:  'getStatusColor' is assigned a value but never used                                                             no-unused-vars
+  Line 67:6:   React Hook useEffect has a missing dependency: 'fetchOrders'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 211:9:  'getStatusColor' is assigned a value but never used                                                             no-unused-vars
 
 src\components\OrderDetails.jsx
   Line 20:6:  React Hook useEffect has a missing dependency: 'fetchOrder'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
@@ -1547,11 +1649,11 @@ To ignore, add // eslint-disable-next-line to the line before.
 
 File sizes after gzip:
 
-  215.63 kB  build\static\js\main.c1935104.js
-  11.93 kB   build\static\css\main.cb975161.css
-  3.53 kB    build\static\js\735.60d9a66a.chunk.js
-  2.4 kB     build\static\js\658.107db75e.chunk.js
-  2.36 kB    build\static\js\736.c8114b82.chunk.js
+  215.85 kB (+220 B)  build\static\js\main.24a87166.js
+  11.93 kB            build\static\css\main.cb975161.css
+  3.53 kB             build\static\js\735.60d9a66a.chunk.js
+  2.4 kB              build\static\js\658.107db75e.chunk.js
+  2.36 kB             build\static\js\736.c8114b82.chunk.js
 
 The project was built assuming it is hosted at /.
 You can control this with the homepage field in your package.json.
@@ -1567,7 +1669,7 @@ Find out more about deployment here:
   https://cra.link/deployment
 
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:45504) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:7908) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
   npx update-browserslist-db@latest
@@ -1654,4 +1756,9 @@ backend/routes/chatbot_routes_v2.py:409: db.session.commit()
 | 11 | Chatbot model save, load & intent persistence | **PASS** | tests/test_services.py::test_chatbot_save_and_load_model verified |
 | 12 | Branded PDF invoice generation for multi-item sale | **PASS** | tests/test_services.py::test_invoice_pdf_generation verified |
 | 13 | Old data migration & backfill idempotent | **PASS** | tests/test_services.py::test_old_data_migration_and_backfill_invariance & migrations/4cefa63d7d3b |
+| 14 | Private prescription streaming & auth/role authorization | **PASS** | tests/test_services.py::test_prescription_endpoint_security verified (401 unauth, 403 other customer, Cache-Control: private, no-store) |
+| 15 | Upload magic byte sniffing, UUID isolation & mime whitelist | **PASS** | tests/test_services.py::test_upload_validation_security verified (spoofed ext rejected, 5-page cap enforced) |
+| 16 | Staff registration admin-only, rate limit & forgot-password no-token-leak | **PASS** | tests/test_services.py::test_auth_hardening_staff_register_and_forgot_password verified (401 unauth, 403 non-admin, no reset token leak) |
+| 17 | Payment verification idempotency & production simulated guard | **PASS** | tests/test_services.py::test_payment_hardening_idempotency_and_guard verified (PENDING_COD until delivery, RuntimeError in prod) |
+| 18 | Customer order isolation & cancellation lifecycle rules | **PASS** | tests/test_services.py::test_customer_order_isolation_and_cancellation_rules verified (404 for foreign order, 409 when Out for Delivery) |
 ```
