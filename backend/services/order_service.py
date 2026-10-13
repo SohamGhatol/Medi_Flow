@@ -65,6 +65,9 @@ class OrderService:
 
     @staticmethod
     def place_order(customer: Customer, shipping_data: dict, prescription_file=None, prescription_files=None) -> Order:
+        # Lock customer row to serialize concurrent order checkout / prevent double submission
+        if customer and customer.customer_id:
+            db.session.query(Customer).with_for_update().filter_by(customer_id=customer.customer_id).first()
         cart_items = CartItem.query.filter_by(customer_id=customer.customer_id).all()
         if not cart_items:
             raise ValidationError("Cart is empty")

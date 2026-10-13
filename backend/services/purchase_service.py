@@ -73,7 +73,7 @@ class PurchaseService:
             if field not in data:
                 raise ValidationError(f'Missing required field: {field}')
 
-        medicine = Medicine.query.get(data['medicine_id'])
+        medicine = Medicine.query.with_for_update().get(data['medicine_id'])
         if not medicine:
             raise NotFoundError('Medicine not found. Please create medicine first.')
 
