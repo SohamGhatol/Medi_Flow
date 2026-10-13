@@ -1,0 +1,241 @@
+TABLE: alembic_version
+  version_num               VARCHAR(32)          NOT NULL
+
+TABLE: cart_items
+  cart_item_id              INTEGER              NOT NULL DEFAULT nextval('cart_items_cart_item_id_seq'::regclass)
+  customer_id               INTEGER              NOT NULL
+  medicine_id               INTEGER              NOT NULL
+  quantity                  INTEGER              NOT NULL
+  added_at                  TIMESTAMP            NULL
+  FOREIGN KEYS:
+    ['customer_id'] -> customers.['customer_id']
+    ['medicine_id'] -> medicines.['medicine_id']
+
+TABLE: chatbot_kb
+  id                        INTEGER              NOT NULL DEFAULT nextval('chatbot_kb_id_seq'::regclass)
+  drug_id                   TEXT                 NOT NULL
+  name                      TEXT                 NOT NULL
+  data                      JSONB                NOT NULL
+  last_updated              TIMESTAMP            NOT NULL
+
+TABLE: chatbot_logs
+  id                        INTEGER              NOT NULL DEFAULT nextval('chatbot_logs_id_seq'::regclass)
+  user_id                   INTEGER              NULL
+  query_text                TEXT                 NOT NULL
+  intent                    TEXT                 NULL
+  entities                  JSONB                NULL
+  response_text             TEXT                 NULL
+  timestamp                 TIMESTAMP            NOT NULL
+  flagged                   BOOLEAN              NULL
+  FOREIGN KEYS:
+    ['user_id'] -> users.['user_id']
+
+TABLE: companies
+  company_id                INTEGER              NOT NULL DEFAULT nextval('companies_company_id_seq'::regclass)
+  name                      VARCHAR(100)         NOT NULL
+  contact                   VARCHAR(50)          NULL
+  address                   TEXT                 NULL
+  lead_time_days            INTEGER              NULL
+
+TABLE: customers
+  customer_id               INTEGER              NOT NULL DEFAULT nextval('customers_customer_id_seq'::regclass)
+  name                      VARCHAR(100)         NOT NULL
+  email                     VARCHAR(120)         NOT NULL
+  phone                     VARCHAR(20)          NOT NULL
+  password_hash             VARCHAR(255)         NOT NULL
+  address                   TEXT                 NULL
+  city                      VARCHAR(100)         NULL
+  state                     VARCHAR(100)         NULL
+  pincode                   VARCHAR(10)          NULL
+  created_at                TIMESTAMP            NULL
+  is_active                 BOOLEAN              NULL
+
+TABLE: medicine_batches
+  batch_id                  INTEGER              NOT NULL DEFAULT nextval('medicine_batches_batch_id_seq'::regclass)
+  medicine_id               INTEGER              NOT NULL
+  batch_no                  VARCHAR(100)         NOT NULL
+  mfg_date                  DATE                 NULL
+  exp_date                  DATE                 NULL
+  quantity                  INTEGER              NOT NULL
+  status                    VARCHAR(50)          NOT NULL
+  created_at                TIMESTAMP            NULL
+  updated_at                TIMESTAMP            NULL
+  FOREIGN KEYS:
+    ['medicine_id'] -> medicines.['medicine_id']
+
+TABLE: medicines
+  medicine_id               INTEGER              NOT NULL DEFAULT nextval('medicines_medicine_id_seq'::regclass)
+  name                      VARCHAR(100)         NOT NULL
+  company_id                INTEGER              NOT NULL
+  batch_no                  VARCHAR(50)          NOT NULL
+  mfg_date                  DATE                 NOT NULL
+  exp_date                  DATE                 NOT NULL
+  quantity                  INTEGER              NOT NULL
+  min_stock                 INTEGER              NOT NULL
+  price                     NUMERIC(10, 2)       NOT NULL
+  product_type              VARCHAR(10)          NOT NULL
+  category                  VARCHAR(50)          NULL
+  generic_name              VARCHAR(100)         NULL
+  dosage_form               VARCHAR(50)          NULL
+  strength                  VARCHAR(50)          NULL
+  description               TEXT                 NULL
+  image_url                 VARCHAR(255)         NULL
+  FOREIGN KEYS:
+    ['company_id'] -> companies.['company_id']
+
+TABLE: order_batch_allocations
+  allocation_id             INTEGER              NOT NULL DEFAULT nextval('order_batch_allocations_allocation_id_seq'::regclass)
+  order_item_id             INTEGER              NOT NULL
+  batch_id                  INTEGER              NOT NULL
+  quantity                  INTEGER              NOT NULL
+  created_at                TIMESTAMP            NULL
+  FOREIGN KEYS:
+    ['batch_id'] -> medicine_batches.['batch_id']
+    ['order_item_id'] -> order_items.['order_item_id']
+
+TABLE: order_items
+  order_item_id             INTEGER              NOT NULL DEFAULT nextval('order_items_order_item_id_seq'::regclass)
+  order_id                  INTEGER              NOT NULL
+  medicine_id               INTEGER              NOT NULL
+  quantity                  INTEGER              NOT NULL
+  unit_price                NUMERIC(10, 2)       NOT NULL
+  subtotal                  NUMERIC(10, 2)       NOT NULL
+  product_type              VARCHAR(10)          NULL
+  FOREIGN KEYS:
+    ['medicine_id'] -> medicines.['medicine_id']
+    ['order_id'] -> orders.['order_id']
+
+TABLE: order_status_history
+  history_id                INTEGER              NOT NULL DEFAULT nextval('order_status_history_history_id_seq'::regclass)
+  order_id                  INTEGER              NOT NULL
+  status                    VARCHAR(50)          NOT NULL
+  changed_by                INTEGER              NULL
+  changed_at                TIMESTAMP            NULL
+  notes                     TEXT                 NULL
+  FOREIGN KEYS:
+    ['order_id'] -> orders.['order_id']
+
+TABLE: orders
+  order_id                  INTEGER              NOT NULL DEFAULT nextval('orders_order_id_seq'::regclass)
+  customer_id               INTEGER              NOT NULL
+  order_date                TIMESTAMP            NOT NULL
+  total_amount              NUMERIC(10, 2)       NOT NULL
+  status                    VARCHAR(50)          NOT NULL
+  payment_method            VARCHAR(50)          NULL
+  shipping_address          TEXT                 NOT NULL
+  shipping_city             VARCHAR(100)         NULL
+  shipping_state            VARCHAR(100)         NULL
+  shipping_pincode          VARCHAR(10)          NULL
+  requires_prescription     BOOLEAN              NULL
+  prescription_uploaded     BOOLEAN              NULL
+  prescription_file_path    TEXT                 NULL
+  prescription_status       VARCHAR(50)          NULL
+  staff_notes               TEXT                 NULL
+  reviewed_by               INTEGER              NULL
+  reviewed_at               TIMESTAMP            NULL
+  updated_at                TIMESTAMP            NULL
+  delivery_otp              VARCHAR(4)           NULL
+  payment_status            VARCHAR(20)          NOT NULL DEFAULT 'PENDING'::character varying
+  FOREIGN KEYS:
+    ['customer_id'] -> customers.['customer_id']
+
+TABLE: prescription_medicine_extractions
+  id                        INTEGER              NOT NULL DEFAULT nextval('prescription_medicine_extractions_id_seq'::regclass)
+  ocr_result_id             INTEGER              NOT NULL
+  medicine_id               INTEGER              NULL
+  extracted_name            VARCHAR(255)         NULL
+  extracted_strength        VARCHAR(100)         NULL
+  extracted_dosage          VARCHAR(100)         NULL
+  extracted_duration        VARCHAR(100)         NULL
+  confidence_score          DOUBLE PRECISION     NULL
+  match_status              VARCHAR(50)          NOT NULL
+  candidate_medicines       JSON                 NULL
+  FOREIGN KEYS:
+    ['medicine_id'] -> medicines.['medicine_id']
+    ['ocr_result_id'] -> prescription_ocr_results.['id']
+
+TABLE: prescription_ocr_results
+  id                        INTEGER              NOT NULL DEFAULT nextval('prescription_ocr_results_id_seq'::regclass)
+  order_id                  INTEGER              NOT NULL
+  raw_ocr_text              TEXT                 NULL
+  processing_status         VARCHAR(50)          NOT NULL
+  overall_confidence        DOUBLE PRECISION     NULL
+  created_at                TIMESTAMP            NULL
+  updated_at                TIMESTAMP            NULL
+  FOREIGN KEYS:
+    ['order_id'] -> orders.['order_id']
+
+TABLE: purchases
+  purchase_id               INTEGER              NOT NULL DEFAULT nextval('purchases_purchase_id_seq'::regclass)
+  supplier_id               INTEGER              NOT NULL
+  medicine_id               INTEGER              NOT NULL
+  quantity                  INTEGER              NOT NULL
+  cost_price                NUMERIC(10, 2)       NOT NULL
+  total                     NUMERIC(10, 2)       NOT NULL
+  invoice_no                VARCHAR(50)          NOT NULL
+  date                      TIMESTAMP            NOT NULL
+  status                    VARCHAR(50)          NOT NULL
+  expected_date             TIMESTAMP            NULL
+  FOREIGN KEYS:
+    ['supplier_id'] -> suppliers.['supplier_id']
+    ['medicine_id'] -> medicines.['medicine_id']
+
+TABLE: roles
+  role_id                   INTEGER              NOT NULL DEFAULT nextval('roles_role_id_seq'::regclass)
+  role_name                 VARCHAR(20)          NOT NULL
+
+TABLE: sale_batch_allocations
+  allocation_id             INTEGER              NOT NULL DEFAULT nextval('sale_batch_allocations_allocation_id_seq'::regclass)
+  sale_id                   INTEGER              NOT NULL
+  batch_id                  INTEGER              NOT NULL
+  quantity                  INTEGER              NOT NULL
+  created_at                TIMESTAMP            NULL
+  sale_item_id              INTEGER              NULL
+  FOREIGN KEYS:
+    ['sale_item_id'] -> sale_items.['sale_item_id']
+    ['batch_id'] -> medicine_batches.['batch_id']
+    ['sale_id'] -> sales.['sale_id']
+
+TABLE: sale_items
+  sale_item_id              INTEGER              NOT NULL DEFAULT nextval('sale_items_sale_item_id_seq'::regclass)
+  sale_id                   INTEGER              NOT NULL
+  medicine_id               INTEGER              NOT NULL
+  quantity                  INTEGER              NOT NULL
+  unit_price                NUMERIC(10, 2)       NOT NULL
+  subtotal                  NUMERIC(10, 2)       NOT NULL
+  FOREIGN KEYS:
+    ['medicine_id'] -> medicines.['medicine_id']
+    ['sale_id'] -> sales.['sale_id']
+
+TABLE: sales
+  sale_id                   INTEGER              NOT NULL DEFAULT nextval('sales_sale_id_seq'::regclass)
+  medicine_id               INTEGER              NULL
+  quantity                  INTEGER              NULL
+  price                     NUMERIC(10, 2)       NULL
+  total                     NUMERIC(10, 2)       NOT NULL
+  customer_name             VARCHAR(100)         NULL
+  date                      TIMESTAMP            NOT NULL
+  cashier_id                INTEGER              NULL
+  payment_method            VARCHAR(50)          NULL
+  FOREIGN KEYS:
+    ['cashier_id'] -> users.['user_id']
+    ['medicine_id'] -> medicines.['medicine_id']
+
+TABLE: suppliers
+  supplier_id               INTEGER              NOT NULL DEFAULT nextval('suppliers_supplier_id_seq'::regclass)
+  name                      VARCHAR(100)         NOT NULL
+  contact                   VARCHAR(50)          NULL
+  email                     VARCHAR(120)         NULL
+  address                   TEXT                 NULL
+  lead_time_days            INTEGER              NULL
+  is_active                 BOOLEAN              NULL
+  created_at                TIMESTAMP            NULL
+
+TABLE: users
+  user_id                   INTEGER              NOT NULL DEFAULT nextval('users_user_id_seq'::regclass)
+  username                  VARCHAR(50)          NOT NULL
+  password_hash             TEXT                 NOT NULL
+  role_id                   INTEGER              NOT NULL
+  created_at                TIMESTAMP            NULL
+  FOREIGN KEYS:
+    ['role_id'] -> roles.['role_id']
