@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { cartService } from '../services/cart.service';
 import { customerOrderService } from '../services/customerOrder.service';
 import { useCustomerStore } from '../stores/customerStore';
+import { getUploadUrl } from '../config/env';
 
 const Checkout = () => {
   const [step, setStep] = useState(1);
@@ -184,10 +185,13 @@ const Checkout = () => {
               <div key={item.cart_item_id} className="flex items-center justify-between py-4 border-b">
                 <div className="flex items-center space-x-4">
                   <img
-                    src={item.image_url}
+                    src={getUploadUrl(item.image_url) || 'https://via.placeholder.com/64?text=Medicine'}
                     alt={item.name}
                     className="h-16 w-16 object-cover rounded"
-                    onError={(e) => e.target.src = 'https://via.placeholder.com/64'}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = 'https://via.placeholder.com/64?text=Medicine';
+                    }}
                   />
                   <div>
                     <h3 className="font-medium">{item.name}</h3>

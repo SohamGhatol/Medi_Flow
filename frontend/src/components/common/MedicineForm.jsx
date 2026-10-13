@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { medicineService } from '../../services/medicine.service';
 import { adminService } from '../../services/admin.service';
 import { useAlert } from '../../context/AlertContext';
+import { getUploadUrl } from '../../config/env';
 
 export const MedicineForm = ({ isEdit = false, medicineId = null, initialData = null }) => {
   const { showAlert } = useAlert();
@@ -306,7 +307,7 @@ export const MedicineForm = ({ isEdit = false, medicineId = null, initialData = 
             {(imagePreview || currentImageUrl) && (
               <div className="relative w-24 h-24 rounded-xl overflow-hidden border border-slate-200 shrink-0">
                 <img
-                  src={imagePreview || currentImageUrl}
+                  src={imagePreview || (currentImageUrl ? getUploadUrl(currentImageUrl) : '')}
                   alt="Preview"
                   className="w-full h-full object-cover"
                 />
