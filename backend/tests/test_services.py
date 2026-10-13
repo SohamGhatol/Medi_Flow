@@ -991,6 +991,67 @@ def test_payment_hardening_idempotency_and_guard(monkeypatch):
     assert "Simulated payments are not allowed in production" in str(exc_info.value)
 
 
+def test_customer_order_isolation_and_cancellation_rules(client, app):
+    from models.customer import Customer
+    from models.order import Order
+    from auth.jwt_utils import generate_customer_token
+    from constants import OrderStatus
+
+    cust_a = Customer(name="Alice", email="alice@test.com", phone="9111111111")
+    cust_a.set_password("Alice123!")
+    cust_b = Customer(name="Bob", email="bob@test.com", phone="9222222222")
+    cust_b.set_password("Bob12345!")
+    db.session.add_all([cust_a, cust_b])
+    db.session.commit()
+
+    order_a = Order(
+        customer_id=cust_a.customer_id,
+        total_amount=50.0,
+        status=OrderStatus.PENDING_REVIEW,
+        shipping_address="123 Alice St"
+    )
+    db.session.add(order_a)
+    db.session.commit()
+
+    token_a = generate_customer_token({"customer_id": cust_a.customer_id, "email": cust_a.email})
+    token_b = generate_customer_token({"customer_id": cust_b.customer_id, "email": cust_b.email})
+
+    # 1. Bob cannot view Alice's order -> 404
+    resp_view = client.get(
+        f"/api/customer/orders/{order_a.order_id}",
+        headers={"Authorization": f"Bearer {token_b}"}
+    )
+    assert resp_view.status_code == 404
+
+    # 2. Bob cannot cancel Alice's order -> 404
+    resp_cancel = client.post(
+        f"/api/customer/orders/{order_a.order_id}/cancel",
+        headers={"Authorization": f"Bearer {token_b}"}
+    )
+    assert resp_cancel.status_code == 404
+
+    # 3. Alice cannot cancel when order has reached Out for Delivery -> 409
+    order_a.status = OrderStatus.OUT_FOR_DELIVERY
+    db.session.commit()
+
+    resp_out = client.post(
+        f"/api/customer/orders/{order_a.order_id}/cancel",
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_out.status_code == 409
+
+    # 4. Alice can cancel order when in PENDING_REVIEW -> 200
+    order_a.status = OrderStatus.PENDING_REVIEW
+    db.session.commit()
+
+    resp_ok = client.post(
+        f"/api/customer/orders/{order_a.order_id}/cancel",
+        headers={"Authorization": f"Bearer {token_a}"}
+    )
+    assert resp_ok.status_code == 200
+    assert order_a.status == OrderStatus.CANCELLED
+
+
 
 
 
