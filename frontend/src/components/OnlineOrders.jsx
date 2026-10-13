@@ -42,22 +42,37 @@ const OnlineOrders = () => {
   const [prescriptionBlobUrl, setPrescriptionBlobUrl] = useState(null);
 
   useEffect(() => {
-    let activeUrl = null;
+    let currentObjectUrl = null;
+    let isCancelled = false;
+
     if (selectedOrder && selectedOrder.prescription_uploaded) {
       staffOrderService.getPrescriptionBlob(selectedOrder.order_id, prescriptionPageIndex)
-        .then((blob) => {
-          activeUrl = URL.createObjectURL(blob);
-          setPrescriptionBlobUrl(activeUrl);
+        .then((blobOrResponse) => {
+          if (isCancelled) return;
+          const blob = (blobOrResponse instanceof Blob)
+            ? blobOrResponse
+            : (blobOrResponse?.data instanceof Blob ? blobOrResponse.data : null);
+
+          if (blob) {
+            currentObjectUrl = URL.createObjectURL(blob);
+            setPrescriptionBlobUrl(currentObjectUrl);
+          } else {
+            setPrescriptionBlobUrl(null);
+          }
         })
         .catch(() => {
-          setPrescriptionBlobUrl(null);
+          if (!isCancelled) {
+            setPrescriptionBlobUrl(null);
+          }
         });
     } else {
       setPrescriptionBlobUrl(null);
     }
+
     return () => {
-      if (activeUrl) {
-        URL.revokeObjectURL(activeUrl);
+      isCancelled = true;
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
       }
     };
   }, [selectedOrder, prescriptionPageIndex]);

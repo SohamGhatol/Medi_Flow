@@ -11,5 +11,5 @@ export const staffOrderService = {
   addNote: (id, payload) => staffApi.post(`/staff/online-orders/${id}/add-note`, payload).then(unwrap),
   getStats: () => staffApi.get('/staff/online-orders/stats').then(unwrap),
   regenerateOtp: (id) => staffApi.post(`/staff/online-orders/${id}/regenerate-otp`).then(unwrap),
-  getPrescriptionBlob: (id, pageIndex = 0) => staffApi.get(`/prescriptions/${id}/pages/${pageIndex}`, { responseType: 'blob' }),
+  getPrescriptionBlob: (id, pageIndex = 0) => staffApi.get(`/prescriptions/${id}/pages/${pageIndex}`, { responseType: 'blob' }).then((res) => res.data),
 };
