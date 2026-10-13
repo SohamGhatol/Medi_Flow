@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { orders } from '../services/customerApi';
+import StatusBadge from './common/StatusBadge';
 import { RefreshCw } from 'lucide-react';
 
 const OrderTracking = () => {
@@ -65,9 +66,9 @@ const OrderTracking = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              {trackingData.current_status}
-            </h2>
+            <div className="mb-3 flex items-center justify-center">
+              <StatusBadge status={trackingData.current_status} className="text-base px-3.5 py-1" />
+            </div>
             <p className="text-gray-600">
               Last updated: {new Date(trackingData.last_updated).toLocaleString()}
             </p>

@@ -122,3 +122,18 @@ def import_training_data(current_user):
             
     except Exception as e:
         return jsonify({'message': 'Error importing training data', 'error': str(e)}), 500
+
+
+@training_bp.route('/retrain', methods=['POST'])
+@token_required
+def retrain_model(current_user):
+    """Retrain intent classifier and persist artifact (Admin only)"""
+    try:
+        result = training_system.retrain_intent_model()
+        return jsonify({
+            'message': 'Chatbot intent model retrained and saved successfully',
+            'details': result
+        }), 200
+    except Exception as e:
+        return jsonify({'message': 'Error retraining model', 'error': str(e)}), 500
+

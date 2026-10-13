@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { products, cart } from '../services/customerApi';
 import { useAlert } from '../context/AlertContext';
 import CustomerNavbar from './common/CustomerNavbar';
+import { getUploadUrl } from '../config/env';
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -120,7 +121,7 @@ const ProductDetails = () => {
                   ) : (
                     <div className="absolute inset-0 bg-white rounded-[2rem] shadow-sm ring-1 ring-slate-100 overflow-hidden flex items-center justify-center p-6 group-hover:shadow-md transition-all duration-300">
                       <img 
-                        src={product.image_url?.startsWith('/uploads') ? `http://localhost:5000${product.image_url}` : product.image_url} 
+                        src={getUploadUrl(product.image_url)} 
                         alt={`${product.name} product`}
                         className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500 ease-out cursor-zoom-in drop-shadow-xl"
                         onError={() => setImageError(true)}
@@ -380,7 +381,7 @@ const ProductDetails = () => {
           </button>
           
           <img 
-            src={product.image_url?.startsWith('/uploads') ? `http://localhost:5000${product.image_url}` : product.image_url} 
+            src={getUploadUrl(product.image_url)} 
             alt={product.name} 
             className="max-w-full max-h-full object-contain select-none shadow-2xl rounded-xl"
             onClick={(e) => e.stopPropagation()} 

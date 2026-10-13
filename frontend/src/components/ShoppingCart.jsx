@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { cart } from '../services/customerApi';
 import { useAlert } from '../context/AlertContext';
 import CustomerNavbar from './common/CustomerNavbar';
+import { getUploadUrl } from '../config/env';
 
 const ShoppingCart = () => {
   const { showAlert, showConfirm } = useAlert();
@@ -143,7 +144,7 @@ const ShoppingCart = () => {
                   <div className="flex items-center space-x-4">
                     {/* Product Image */}
                     <img
-                      src={item.image_url?.startsWith('/uploads') ? `http://localhost:5000${item.image_url}` : (item.image_url || 'https://via.placeholder.com/100?text=Medicine')}
+                      src={getUploadUrl(item.image_url) || 'https://via.placeholder.com/100?text=Medicine'}
                       alt={item.name}
                       className="h-24 w-24 object-cover rounded-lg"
                       onError={(e) => {

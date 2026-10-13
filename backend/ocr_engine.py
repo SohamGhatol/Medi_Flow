@@ -62,22 +62,41 @@ def preprocess_image(image_path, pipeline='default'):
         print(f"OCR Preprocessing error: {e}")
         return None, False
 
+from flask import current_app
+
+
+def _configure_tesseract():
+    """Configure tesseract binary path and check availability."""
+    try:
+        cmd = current_app.config.get("TESSERACT_CMD")
+        if cmd:
+            pytesseract.pytesseract.tesseract_cmd = cmd
+        pytesseract.get_tesseract_version()
+        return True
+    except Exception:
+        allow_mock = current_app.config.get("OCR_ALLOW_MOCK", False) if current_app else True
+        if allow_mock:
+            if current_app:
+                current_app.logger.warning("Tesseract not found. Using MOCK OCR (dev only).")
+            else:
+                print("WARNING: Tesseract not found. Using MOCK OCR (dev only).")
+            return False
+        raise RuntimeError("Tesseract binary not found. Set TESSERACT_CMD or install it.")
+
+
 def extract_text_from_image(image_path, pipeline='default'):
     """Extract raw text from image using pytesseract."""
-    # Check if tesseract is installed
-    try:
-        pytesseract.get_tesseract_version()
-    except Exception:
-        # Fallback/mock if tesseract is missing (e.g. for demo/academic testing without installing binary)
-        print("WARNING: Tesseract-OCR is not installed or not in PATH. Using mock extraction for demonstration.")
-        return """
-        Patient: John Doe
-        Date: 14/09/2026
-        
-        1. Paracetamol 500mg 1-0-1
-        2. Amoxicillin 250mg 1-1-1 x 5 days
-        3. UnknownMeds 10mg
-        """
+    has_tesseract = _configure_tesseract()
+    if not has_tesseract:
+        mock_text = """
+Patient: John Doe
+Date: 14/09/2026
+
+1. Paracetamol 500mg 1-0-1
+2. Amoxicillin 250mg 1-1-1 x 5 days
+3. UnknownMeds 10mg
+"""
+        return mock_text, True
         
     try:
         if image_path.lower().endswith('.pdf'):
@@ -352,4 +371,4 @@ def process_prescription_ocr(order_id, image_path):
             
         finally:
             db.session.commit()
-            return ocr_result.id
+        return ocr_result.id

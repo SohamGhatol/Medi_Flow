@@ -25,12 +25,14 @@ class SaleBatchAllocation(db.Model):
     
     allocation_id = db.Column(db.Integer, primary_key=True)
     sale_id = db.Column(db.Integer, db.ForeignKey('sales.sale_id'), nullable=False)
+    sale_item_id = db.Column(db.Integer, db.ForeignKey('sale_items.sale_item_id'), nullable=True)
     batch_id = db.Column(db.Integer, db.ForeignKey('medicine_batches.batch_id'), nullable=False)
     quantity = db.Column(db.Integer, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationships
     sale = db.relationship('Sale', backref=db.backref('batch_allocations', lazy=True, cascade='all, delete-orphan'))
+    sale_item = db.relationship('SaleItem', backref=db.backref('batch_allocations', lazy=True), lazy=True)
     batch = db.relationship('MedicineBatch', backref=db.backref('sale_allocations', lazy=True))
 
 class OrderBatchAllocation(db.Model):

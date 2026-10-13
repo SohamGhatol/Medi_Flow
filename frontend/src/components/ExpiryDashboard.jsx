@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
+import { expiryService } from '../services/expiry.service';
 import StaffNavbar from './common/StaffNavbar';
 import { 
   AlertTriangle, 
@@ -13,10 +12,7 @@ import {
   Filter
 } from 'lucide-react';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
-
 const ExpiryDashboard = () => {
-  const { token } = useAuth();
   const [data, setData] = useState({ metrics: {}, batches: [] });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -31,10 +27,8 @@ const ExpiryDashboard = () => {
   const fetchExpiryData = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API_URL}/inventory/expiry/alerts`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setData(response.data);
+      const resData = await expiryService.getAlerts();
+      setData(resData);
       setError('');
     } catch (err) {
       console.error("Error fetching expiry alerts:", err);
@@ -46,12 +40,12 @@ const ExpiryDashboard = () => {
 
   const getRiskBadge = (risk) => {
     switch (risk) {
-      case 'EXPIRED': return <span className="px-2 py-1 bg-red-100 text-red-800 rounded text-xs font-bold">EXPIRED</span>;
-      case 'CRITICAL': return <span className="px-2 py-1 bg-orange-100 text-orange-800 rounded text-xs font-bold">CRITICAL</span>;
-      case 'HIGH': return <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-bold">HIGH</span>;
-      case 'MEDIUM': return <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs font-bold">MEDIUM</span>;
-      case 'SAFE': return <span className="px-2 py-1 bg-green-100 text-green-800 rounded text-xs font-bold">SAFE</span>;
-      default: return <span className="px-2 py-1 bg-gray-100 text-gray-800 rounded text-xs font-bold">UNKNOWN</span>;
+      case 'EXPIRED': return <span className="px-2.5 py-1 bg-red-100 text-red-800 border border-red-200 rounded-full text-xs font-bold inline-flex items-center">EXPIRED</span>;
+      case 'CRITICAL': return <span className="px-2.5 py-1 bg-rose-100 text-rose-800 border border-rose-200 rounded-full text-xs font-bold inline-flex items-center">CRITICAL</span>;
+      case 'HIGH': return <span className="px-2.5 py-1 bg-amber-100 text-amber-800 border border-amber-200 rounded-full text-xs font-bold inline-flex items-center">HIGH RISK</span>;
+      case 'MEDIUM': return <span className="px-2.5 py-1 bg-blue-100 text-blue-800 border border-blue-200 rounded-full text-xs font-bold inline-flex items-center">MEDIUM</span>;
+      case 'SAFE': return <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-xs font-bold inline-flex items-center">SAFE</span>;
+      default: return <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 border border-emerald-200 rounded-full text-xs font-bold inline-flex items-center">SAFE</span>;
     }
   };
 

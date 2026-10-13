@@ -2,7 +2,8 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import StaffNavbar from './common/StaffNavbar';
-import api from '../services/api';
+import { demandService } from '../services/demand.service';
+import { medicineService } from '../services/medicine.service';
 import { Line } from 'react-chartjs-2';
 import {
   Chart as ChartJS,
@@ -67,8 +68,8 @@ const DemandAnalytics = () => {
 
   const fetchMedicines = async () => {
     try {
-      const res = await api.get('/medicines');
-      setMedicines(res.data);
+      const res = await medicineService.list();
+      setMedicines(Array.isArray(res) ? res : []);
     } catch (err) {
       console.error('Error fetching medicines', err);
     }
@@ -82,17 +83,17 @@ const DemandAnalytics = () => {
       if (medicineId) params.medicine_id = medicineId;
       
       const [heatRes, rankRes] = await Promise.all([
-        api.get('/demand/heatmap', { params }),
-        api.get('/demand/ranking', { params: { days: daysPeriod } })
+        demandService.getHeatmap(params),
+        demandService.getRanking({ days: daysPeriod })
       ]);
       
-      setHeatmapData(heatRes.data.data);
-      setWeeksContext(heatRes.data.weeks || 1);
-      setRankingData(rankRes.data);
+      setHeatmapData(heatRes.data || []);
+      setWeeksContext(heatRes.weeks || 1);
+      setRankingData(rankRes || []);
       
       if (medicineId) {
-        const trendRes = await api.get('/demand/trend', { params: { days: daysPeriod, medicine_id: medicineId } });
-        setTrendData(trendRes.data.trend);
+        const trendRes = await demandService.getTrend({ days: daysPeriod, medicine_id: medicineId });
+        setTrendData(trendRes.trend || []);
       } else {
         setTrendData([]);
       }

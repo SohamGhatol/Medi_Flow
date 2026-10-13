@@ -1,28 +1,4 @@
-import axios from 'axios';
-
-const API_URL = 'http://localhost:5000/api';
-
-// Create axios instance for customer API
-const customerApi = axios.create({
-  baseURL: API_URL,
-  headers: {
-    'Content-Type': 'application/json'
-  }
-});
-
-// Add token to requests if available
-customerApi.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem('customerToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
+import { customerApi } from './clients';
 
 // Customer Authentication
 export const customerAuth = {
@@ -32,7 +8,7 @@ export const customerAuth = {
   updateProfile: (data) => customerApi.put('/customer/profile', data),
   changePassword: (data) => customerApi.post('/customer/change-password', data),
   forgotPassword: (data) => customerApi.post('/customer/forgot-password', data),
-  resetPassword: (data) => customerApi.post('/customer/reset-password', data)
+  resetPassword: (data) => customerApi.post('/customer/reset-password', data),
 };
 
 // Products
@@ -42,7 +18,7 @@ export const products = {
   getFeatured: () => customerApi.get('/shop/products/featured'),
   getCategories: () => customerApi.get('/shop/categories'),
   searchSuggestions: (query) => customerApi.get('/shop/search-suggestions', { params: { q: query } }),
-  checkAvailability: (items) => customerApi.post('/shop/check-availability', { items })
+  checkAvailability: (items) => customerApi.post('/shop/check-availability', { items }),
 };
 
 // Shopping Cart
@@ -52,25 +28,23 @@ export const cart = {
   update: (id, data) => customerApi.put(`/customer/cart/update/${id}`, data),
   remove: (id) => customerApi.delete(`/customer/cart/remove/${id}`),
   clear: () => customerApi.delete('/customer/cart/clear'),
-  getCount: () => customerApi.get('/customer/cart/count')
+  getCount: () => customerApi.get('/customer/cart/count'),
 };
 
 // Orders
 export const orders = {
   validateCheckout: () => customerApi.post('/customer/checkout/validate'),
-  place: (formData) => {
-    // For file upload, use multipart/form-data
-    return customerApi.post('/customer/orders/place', formData, {
+  place: (formData) =>
+    customerApi.post('/customer/orders/place', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    });
-  },
+        'Content-Type': 'multipart/form-data',
+      },
+    }),
   getAll: () => customerApi.get('/customer/orders'),
   getById: (id) => customerApi.get(`/customer/orders/${id}`),
   getOcr: (id) => customerApi.get(`/customer/orders/${id}/ocr`),
   track: (id) => customerApi.get(`/customer/orders/${id}/track`),
-  cancel: (id) => customerApi.post(`/customer/orders/${id}/cancel`)
+  cancel: (id) => customerApi.post(`/customer/orders/${id}/cancel`),
 };
 
 export default customerApi;

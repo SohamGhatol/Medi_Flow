@@ -43,6 +43,12 @@ class ChatbotEngineV2:
     def __init__(self):
         self.intent_patterns = self._initialize_intent_patterns()
         self.context = {}  # Store conversation context
+        self.ml_bundle = None
+        try:
+            from chatbot.training_system import load_model
+            self.ml_bundle = load_model()
+        except Exception:
+            self.ml_bundle = None
         
     def _initialize_intent_patterns(self) -> Dict[str, List[str]]:
         """Initialize regex patterns for intent detection"""
@@ -168,6 +174,18 @@ class ChatbotEngineV2:
                     entity = match.group(1).strip() if match.groups() else None
                     return intent, entity
         
+        # Fallback to ML model if available
+        if self.ml_bundle:
+            try:
+                model = self.ml_bundle.get("model")
+                vectorizer = self.ml_bundle.get("vectorizer")
+                if model and vectorizer:
+                    feats = vectorizer.transform([query_lower])
+                    pred_intent = model.predict(feats)[0]
+                    return pred_intent, None
+            except Exception:
+                pass
+
         return Intent.UNKNOWN, None
     
     def extract_product_id(self, query: str, context: Dict) -> Optional[int]:

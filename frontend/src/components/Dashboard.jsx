@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import { medicineService } from '../services/medicine.service';
+import { salesService } from '../services/sales.service';
+import { reportService } from '../services/report.service';
 import { useAlert } from '../context/AlertContext';
 import StaffNavbar from './common/StaffNavbar';
 
@@ -32,8 +34,8 @@ const Dashboard = () => {
 
   const fetchMedicines = async () => {
     try {
-      const response = await api.get('/medicines');
-      setMedicines(response.data);
+      const data = await medicineService.list();
+      setMedicines(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error fetching medicines:', error);
     }
@@ -50,9 +52,8 @@ const Dashboard = () => {
       if (quantity > medicine.quantity) throw new Error(`Only ${medicine.quantity} units available in stock`);
       if (quantity <= 0) throw new Error('Quantity must be greater than 0');
 
-      await api.post('/sales', {
-        medicine_id: selectedMedicine,
-        quantity: parseInt(quantity),
+      await salesService.create({
+        items: [{ medicine_id: parseInt(selectedMedicine), quantity: parseInt(quantity) }],
         customer_name: customerName
       });
 
@@ -75,8 +76,8 @@ const Dashboard = () => {
 
   const fetchDashboardStats = async () => {
     try {
-      const response = await api.get('/reports/dashboard');
-      setStats(response.data);
+      const data = await reportService.getDashboard();
+      setStats(data);
       setLoading(false);
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);

@@ -1,11 +1,13 @@
 import datetime
+
 from sqlalchemy import func
-from models import db
+
+from models.batch import MedicineBatch
 from models.medicine import Medicine
-from models.sale import Sale
 from models.order import Order, OrderItem
 from models.purchase import Purchase
-from models.batch import MedicineBatch
+from models.sale import Sale, SaleItem
+
 
 class DeadStockAnalyzer:
     """
@@ -35,13 +37,14 @@ class DeadStockAnalyzer:
         if not medicines:
             return {"summary": {}, "items": []}
             
-        # 2. Fetch POS Sales from the last 90 days
+        # 2. Fetch POS Sales from the last 90 days via SaleItem
         recent_sales = self.db.query(
-            Sale.medicine_id,
-            func.sum(Sale.quantity).label('total_qty'),
+            SaleItem.medicine_id,
+            func.sum(SaleItem.quantity).label('total_qty'),
             func.max(Sale.date).label('last_sale_date')
-        ).filter(Sale.date >= observation_start)\
-         .group_by(Sale.medicine_id).all()
+        ).join(Sale, SaleItem.sale_id == Sale.sale_id)\
+         .filter(Sale.date >= observation_start)\
+         .group_by(SaleItem.medicine_id).all()
          
         # 3. Fetch Online Orders from the last 90 days
         # We only count valid, fulfilled/completed orders (excluding cancelled/rejected)
@@ -59,9 +62,10 @@ class DeadStockAnalyzer:
         # This helps us identify products that haven't sold in the 90-day window,
         # but did sell at some point in the distant past.
         all_time_last_pos = self.db.query(
-            Sale.medicine_id,
+            SaleItem.medicine_id,
             func.max(Sale.date).label('last_sale_date')
-        ).group_by(Sale.medicine_id).all()
+        ).join(Sale, SaleItem.sale_id == Sale.sale_id)\
+         .group_by(SaleItem.medicine_id).all()
         
         all_time_last_order = self.db.query(
             OrderItem.medicine_id,

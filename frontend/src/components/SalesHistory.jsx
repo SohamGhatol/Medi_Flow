@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import { salesService } from '../services/sales.service';
 import { useAlert } from '../context/AlertContext';
 import {
   Chart as ChartJS,
@@ -52,10 +52,10 @@ const SalesHistory = () => {
     try {
       setLoading(true);
       setError(false);
-      const response = await api.get('/sales/');
+      const data = await salesService.list();
       
       // Sort sales by newest first
-      const sortedSales = response.data.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const sortedSales = (Array.isArray(data) ? data : []).sort((a, b) => new Date(b.date) - new Date(a.date));
       setSales(sortedSales);
     } catch (err) {
       console.error('Error fetching sales:', err);

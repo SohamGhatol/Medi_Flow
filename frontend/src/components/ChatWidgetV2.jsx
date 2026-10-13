@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
 import { useAlert } from '../context/AlertContext';
-
-const API_URL = 'http://localhost:5000/api';
+import { customerOrderService } from '../services/customerOrder.service';
+import { cartService } from '../services/cart.service';
+import { chatService } from '../services/chat.service';
 
 const ChatWidgetV2 = () => {
   const { showAlert } = useAlert();
@@ -260,20 +260,11 @@ const ChatWidgetV2 = () => {
       const formData = new FormData();
       formData.append('prescription', file);
 
-      const response = await axios.post(
-        `${API_URL}/customer/orders/place`,
-        formData,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'multipart/form-data'
-          }
-        }
-      );
+      const orderData = await customerOrderService.placeOrder(formData);
 
       const botMessage = {
         id: messages.length + 1,
-        text: `✅ Prescription uploaded successfully! Order #${response.data.order_id} has been created and is pending pharmacist review. You'll be notified once it's approved.`,
+        text: `✅ Prescription uploaded successfully! Order #${orderData?.order_id || ''} has been created and is pending pharmacist review. You'll be notified once it's approved.`,
         sender: 'bot',
         formatted: true
       };
@@ -300,11 +291,7 @@ const ChatWidgetV2 = () => {
     }
 
     try {
-      await axios.post(
-        `${API_URL}/customer/cart/add`,
-        { medicine_id: productId, quantity: 1 },
-        { headers: { 'Authorization': `Bearer ${token}` } }
-      );
+      await cartService.addToCart({ medicine_id: productId, quantity: 1 });
 
       const botMessage = {
         id: messages.length + 1,
@@ -344,17 +331,12 @@ const ChatWidgetV2 = () => {
       // Debug logging
       console.log('Chatbot Auth:', { customer_id, hasToken: !!token });
 
-      // Call new chatbot API
-      const response = await axios.post(
-        `${API_URL}/chat/query`,
-        {
-          query: messageText,
-          customer_id: customer_id,
-          token: token
-        }
-      );
-
-      const data = response.data;
+      // Call chatbot API via service
+      const data = await chatService.query({
+        query: messageText,
+        customer_id: customer_id,
+        token: token
+      });
 
       const botMessage = {
         id: messages.length + 2,

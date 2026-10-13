@@ -16,7 +16,7 @@ const Checkout = () => {
     pincode: ''
   });
   
-  const [prescriptionFile, setPrescriptionFile] = useState(null);
+  const [prescriptionFiles, setPrescriptionFiles] = useState([]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -62,30 +62,38 @@ const Checkout = () => {
   };
 
   const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Validate file type
-      const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'];
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'];
+    const validFiles = [];
+
+    for (const file of files) {
       if (!allowedTypes.includes(file.type)) {
-        setError('Invalid file type. Please upload PNG, JPG, or PDF');
+        setError(`"${file.name}" has an invalid type. Please upload PNG, JPG, or PDF.`);
         return;
       }
-      
-      // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        setError('File too large. Maximum size is 5MB');
+        setError(`"${file.name}" is too large. Maximum size is 5MB per file.`);
         return;
       }
-      
-      setPrescriptionFile(file);
-      setError('');
+      validFiles.push(file);
     }
+
+    setPrescriptionFiles(prev => [...prev, ...validFiles]);
+    setError('');
+    // Clear input value so same files can be re-selected if removed
+    e.target.value = '';
+  };
+
+  const handleRemoveFile = (indexToRemove) => {
+    setPrescriptionFiles(prev => prev.filter((_, idx) => idx !== indexToRemove));
   };
 
   const handlePlaceOrder = async () => {
     // CRITICAL: Validate prescription upload if Rx items present
-    if (cartData.requires_prescription && !prescriptionFile) {
-      setError('Prescription upload is required for prescription medicines');
+    if (cartData.requires_prescription && prescriptionFiles.length === 0) {
+      setError('Prescription upload is required for prescription medicines. Please upload at least one page.');
       return;
     }
 
@@ -93,16 +101,16 @@ const Checkout = () => {
     setError('');
 
     try {
-      // Create FormData for file upload
+      // Create FormData for multi-page upload
       const formData = new FormData();
       formData.append('shipping_address', shippingAddress.address);
       formData.append('shipping_city', shippingAddress.city);
       formData.append('shipping_state', shippingAddress.state);
       formData.append('shipping_pincode', shippingAddress.pincode);
       
-      if (prescriptionFile) {
-        formData.append('prescription', prescriptionFile);
-      }
+      prescriptionFiles.forEach((file) => {
+        formData.append('prescription', file);
+      });
 
       const response = await orders.place(formData);
       
@@ -290,60 +298,125 @@ const Checkout = () => {
         {step === 3 && (
           <div className="space-y-6">
             {/* CONDITIONAL PRESCRIPTION UPLOAD */}
+            {/* CONDITIONAL PRESCRIPTION UPLOAD */}
             {cartData.requires_prescription && (
-              <div className="bg-white rounded-lg shadow-md p-6 border-2 border-red-200">
-                <div className="flex items-start mb-4">
-                  <svg className="h-6 w-6 text-red-500 mr-3 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                  </svg>
-                  <div>
-                    <h2 className="text-xl font-bold text-red-800 mb-2">Prescription Required</h2>
-                    <p className="text-sm text-red-700">
-                      Your cart contains prescription medicines. Please upload a valid prescription to proceed.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Upload Prescription <span className="text-red-500">*</span>
-                  </label>
-                  <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-primary-500 transition">
-                    <div className="space-y-1 text-center">
-                      <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
-                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <div className={`bg-white rounded-lg shadow-md p-6 border-2 transition-colors ${
+                prescriptionFiles.length > 0 ? 'border-emerald-300 bg-emerald-50/20' : 'border-red-200'
+              }`}>
+                {/* Header Banner */}
+                {prescriptionFiles.length > 0 ? (
+                  <div className="flex items-start mb-4">
+                    <div className="bg-emerald-100 p-2 rounded-full mr-3 text-emerald-600 mt-0.5">
+                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
-                      <div className="flex text-sm text-gray-600">
-                        <label className="relative cursor-pointer bg-white rounded-md font-medium text-primary-600 hover:text-primary-500">
-                          <span>Upload a file</span>
+                    </div>
+                    <div>
+                      <h2 className="text-xl font-bold text-emerald-800">Prescription Added Successfully</h2>
+                      <p className="text-sm text-emerald-700 mt-0.5">
+                        {prescriptionFiles.length} {prescriptionFiles.length === 1 ? 'page' : 'pages'} uploaded. If your prescription has multiple pages or you have another prescription, use the option below to add more.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-start mb-4">
+                    <svg className="h-6 w-6 text-red-500 mr-3 mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div>
+                      <h2 className="text-xl font-bold text-red-800 mb-2">Prescription Required</h2>
+                      <p className="text-sm text-red-700">
+                        Your cart contains prescription medicines. Please upload a valid prescription to proceed.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Uploaded Pages List */}
+                {prescriptionFiles.length > 0 && (
+                  <div className="mt-4 space-y-2 mb-4">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                      Uploaded Pages ({prescriptionFiles.length})
+                    </label>
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                      {prescriptionFiles.map((file, idx) => (
+                        <div 
+                          key={idx} 
+                          className="flex items-center justify-between bg-white p-3 rounded-lg border border-emerald-200 shadow-sm hover:border-emerald-300 transition"
+                        >
+                          <div className="flex items-center space-x-3 overflow-hidden">
+                            <span className="flex-shrink-0 bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-md">
+                              Page {idx + 1}
+                            </span>
+                            <div className="truncate">
+                              <p className="text-sm font-medium text-slate-800 truncate">{file.name}</p>
+                              <p className="text-xs text-slate-400">{(file.size / 1024).toFixed(1)} KB</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveFile(idx)}
+                            className="text-slate-400 hover:text-red-600 p-1 rounded-md hover:bg-red-50 transition"
+                            title="Remove this page"
+                          >
+                            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* File Upload Zone / Add More Pages */}
+                <div className="mt-4">
+                  {prescriptionFiles.length === 0 ? (
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Upload Prescription <span className="text-red-500">*</span>
+                      </label>
+                      <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-primary-500 transition cursor-pointer bg-white">
+                        <label className="space-y-1 text-center cursor-pointer w-full">
+                          <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                          <div className="flex justify-center text-sm text-gray-600">
+                            <span className="font-semibold text-primary-600 hover:text-primary-500">Upload prescription files</span>
+                            <span className="pl-1 text-gray-500">or drag and drop</span>
+                          </div>
+                          <p className="text-xs text-gray-500">PNG, JPG, PDF up to 5MB (Select single or multiple pages)</p>
                           <input
                             type="file"
+                            multiple
                             accept=".jpg,.jpeg,.png,.pdf"
                             onChange={handleFileChange}
                             className="sr-only"
                           />
                         </label>
-                        <p className="pl-1">or drag and drop</p>
                       </div>
-                      <p className="text-xs text-gray-500">PNG, JPG, PDF up to 5MB</p>
                     </div>
-                  </div>
-                  
-                  {prescriptionFile && (
-                    <div className="mt-3 flex items-center justify-between bg-green-50 p-3 rounded-lg">
-                      <div className="flex items-center">
-                        <svg className="h-5 w-5 text-green-500 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  ) : (
+                    <div className="flex items-center justify-between pt-2">
+                      <label className="inline-flex items-center px-4 py-2.5 border-2 border-dashed border-primary-500 rounded-lg text-sm font-semibold text-primary-700 bg-primary-50 hover:bg-primary-100 cursor-pointer transition">
+                        <svg className="w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                         </svg>
-                        <span className="text-sm text-green-800">{prescriptionFile.name}</span>
-                      </div>
+                        + Add More Pages / Another Prescription
+                        <input
+                          type="file"
+                          multiple
+                          accept=".jpg,.jpeg,.png,.pdf"
+                          onChange={handleFileChange}
+                          className="sr-only"
+                        />
+                      </label>
                       <button
-                        onClick={() => setPrescriptionFile(null)}
-                        className="text-red-600 hover:text-red-800"
+                        type="button"
+                        onClick={() => setPrescriptionFiles([])}
+                        className="text-xs text-red-600 hover:text-red-800 font-medium underline"
                       >
-                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        Remove All Pages
                       </button>
                     </div>
                   )}
@@ -404,7 +477,7 @@ const Checkout = () => {
               </button>
               <button
                 onClick={handlePlaceOrder}
-                disabled={submitting || (cartData.requires_prescription && !prescriptionFile)}
+                disabled={submitting || (cartData.requires_prescription && prescriptionFiles.length === 0)}
                 className="flex-1 bg-accent-600 text-white py-3 rounded-lg hover:bg-accent-700 disabled:opacity-50 disabled:cursor-not-allowed font-medium"
               >
                 {submitting ? (

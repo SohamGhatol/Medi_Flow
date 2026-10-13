@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend, ArcElement } from 'chart.js';
 import { Bar, Pie } from 'react-chartjs-2';
-import api from '../services/api';
+import { reportService } from '../services/report.service';
 import { useAlert } from '../context/AlertContext';
 import StaffNavbar from './common/StaffNavbar';
 
@@ -24,16 +24,16 @@ const Reports = () => {
   const fetchReports = async () => {
     try {
       // Fetch sales summary
-      const salesResponse = await api.get(`/reports/sales-summary?period=${period}`);
-      setSalesData(salesResponse.data);
+      const sales = await reportService.getSalesSummary({ period });
+      setSalesData(Array.isArray(sales) ? sales : []);
       
       // Fetch top medicines
-      const topMedResponse = await api.get('/reports/top-medicines');
-      setTopMedicines(topMedResponse.data);
+      const topMed = await reportService.getTopMedicines();
+      setTopMedicines(Array.isArray(topMed) ? topMed : []);
       
       // Fetch expiry list
-      const expiryResponse = await api.get('/reports/expiry-list');
-      setExpiryData(expiryResponse.data);
+      const expiry = await reportService.getExpiryList();
+      setExpiryData(Array.isArray(expiry) ? expiry : []);
       
       setLoading(false);
     } catch (error) {
@@ -112,14 +112,14 @@ const Reports = () => {
 
   const handleExport = async (table) => {
     try {
-      const response = await api.get(`/reports/export/${table}`);
+      const data = await reportService.exportTable(table);
       // Create a Blob from the CSV data
-      const blob = new Blob([response.data.data], { type: 'text/csv' });
+      const blob = new Blob([data.data], { type: 'text/csv' });
       // Create a download link
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = response.data.filename;
+      a.download = data.filename;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

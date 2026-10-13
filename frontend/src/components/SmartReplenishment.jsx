@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { replenishmentService } from '../services/replenishment.service';
+import { purchaseService } from '../services/purchase.service';
 import StaffNavbar from './common/StaffNavbar';
 
 const SmartReplenishment = () => {
@@ -23,9 +24,6 @@ const SmartReplenishment = () => {
   const [filterPriority, setFilterPriority] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const token = localStorage.getItem('token');
-  const API_URL = 'http://localhost:5000/api';
-
   useEffect(() => {
     fetchPredictions();
   }, []);
@@ -33,10 +31,8 @@ const SmartReplenishment = () => {
   const fetchPredictions = async () => {
     try {
       setLoading(true);
-      const response = await axios.get(`${API_URL}/inventory/replenishment`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setPredictions(response.data);
+      const data = await replenishmentService.getPredictions();
+      setPredictions(data);
       setError('');
     } catch (err) {
       console.error("Failed to fetch predictions:", err);
@@ -92,7 +88,7 @@ const SmartReplenishment = () => {
     e.preventDefault();
     try {
       setSubmittingPurchase(true);
-      await axios.post(`${API_URL}/purchase/`, {
+      await purchaseService.create({
         supplier_id: selectedMedicine.supplier_id,
         medicine_id: selectedMedicine.medicine_id,
         quantity: parseInt(purchaseData.quantity),
@@ -100,8 +96,6 @@ const SmartReplenishment = () => {
         invoice_no: purchaseData.invoice_no,
         status: purchaseData.status,
         expected_date: purchaseData.expected_date
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
       });
       
       closePurchaseModal();
@@ -109,7 +103,7 @@ const SmartReplenishment = () => {
       fetchPredictions();
     } catch (err) {
       console.error("Failed to create purchase:", err);
-      alert(err.response?.data?.message || 'Failed to create purchase order');
+      alert(err.response?.data?.message || err.message || 'Failed to create purchase order');
     } finally {
       setSubmittingPurchase(false);
     }

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { products, cart } from '../services/customerApi';
 import { useAlert } from '../context/AlertContext';
 import CustomerNavbar from './common/CustomerNavbar';
+import { getUploadUrl } from '../config/env';
 
 const ProductCatalog = () => {
   const { showAlert, showConfirm } = useAlert();
@@ -330,7 +331,7 @@ const ProductCatalog = () => {
                         </div>
                       ) : (
                         <img 
-                          src={product.image_url?.startsWith('/uploads') ? `http://localhost:5000${product.image_url}` : product.image_url} 
+                          src={getUploadUrl(product.image_url)} 
                           alt={product.name}
                           className="absolute inset-0 w-full h-full object-contain p-6 mix-blend-multiply group-hover:scale-110 transition-transform duration-500 ease-out"
                           onError={() => setImageErrors(prev => ({ ...prev, [product.medicine_id]: true }))}

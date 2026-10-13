@@ -13,6 +13,15 @@ class Company(db.Model):
     # Relationship
     medicines = db.relationship('Medicine', backref='company', lazy=True)
     
+    def to_dict(self):
+        return {
+            'company_id': self.company_id,
+            'name': self.name,
+            'contact': self.contact,
+            'address': self.address,
+            'lead_time_days': self.lead_time_days
+        }
+
     def __repr__(self):
         return f'<Company {self.name}>'
 
@@ -39,5 +48,29 @@ class Medicine(db.Model):
     # Relationship
     order_items = db.relationship('OrderItem', backref='medicine', lazy=True)
     
+    def to_dict(self):
+        today = datetime.now().date()
+        days_to_expiry = (self.exp_date - today).days if self.exp_date else None
+        return {
+            'medicine_id': self.medicine_id,
+            'name': self.name,
+            'generic_name': self.generic_name,
+            'category': self.category,
+            'dosage_form': self.dosage_form,
+            'strength': self.strength,
+            'company_id': self.company_id,
+            'company': self.company.name if self.company else None,
+            'batch_no': self.batch_no,
+            'mfg_date': self.mfg_date.isoformat() if self.mfg_date else None,
+            'exp_date': self.exp_date.isoformat() if self.exp_date else None,
+            'quantity': self.quantity,
+            'min_stock': self.min_stock,
+            'price': float(self.price) if self.price is not None else 0.0,
+            'product_type': self.product_type,
+            'description': self.description,
+            'image_url': self.image_url,
+            'days_to_expiry': days_to_expiry
+        }
+
     def __repr__(self):
-        return f'<Medicine {self.name}>'
+        return f'<Medicine {self.name}>'

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../services/api';
+import { adminService } from '../services/admin.service';
 import AuthContext from '../context/AuthContext';
 import { useAlert } from '../context/AlertContext';
 import StaffNavbar from './common/StaffNavbar';
@@ -48,15 +48,15 @@ const AdminPanel = () => {
 
   const fetchData = async () => {
     try {
-      const [usersRes, companiesRes, rolesRes] = await Promise.all([
-        api.get('/admin/users'),
-        api.get('/admin/companies'),
-        api.get('/admin/roles')
+      const [usersData, companiesData, rolesData] = await Promise.all([
+        adminService.getUsers(),
+        adminService.getCompanies(),
+        adminService.getRoles()
       ]);
       
-      setUsers(usersRes.data);
-      setCompanies(companiesRes.data);
-      setRoles(rolesRes.data);
+      setUsers(Array.isArray(usersData) ? usersData : []);
+      setCompanies(Array.isArray(companiesData) ? companiesData : []);
+      setRoles(Array.isArray(rolesData) ? rolesData : []);
       setLoading(false);
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -79,10 +79,10 @@ const AdminPanel = () => {
     try {
       if (editingUser) {
         // Update existing user
-        await api.put(`/admin/users/${editingUser.user_id}`, userForm);
+        await adminService.updateUser(editingUser.user_id, userForm);
       } else {
         // Create new user
-        await api.post('/admin/users', userForm);
+        await adminService.createUser(userForm);
       }
       
       // Reset form and refresh data
@@ -103,10 +103,10 @@ const AdminPanel = () => {
     try {
       if (editingCompany) {
         // Update existing company
-        await api.put(`/admin/companies/${editingCompany.company_id}`, companyForm);
+        await adminService.updateCompany(editingCompany.company_id, companyForm);
       } else {
         // Create new company
-        await api.post('/admin/companies', companyForm);
+        await adminService.createCompany(companyForm);
       }
       
       // Reset form and refresh data
@@ -145,7 +145,7 @@ const AdminPanel = () => {
     const confirmed = await showConfirm('Are you sure you want to delete this user?', 'Delete User');
     if (confirmed) {
       try {
-        await api.delete(`/admin/users/${userId}`);
+        await adminService.deleteUser(userId);
         showAlert({ type: 'success', message: 'User deleted successfully' });
         fetchData();
       } catch (error) {
@@ -159,7 +159,7 @@ const AdminPanel = () => {
     const confirmed = await showConfirm('Are you sure you want to delete this company?', 'Delete Company');
     if (confirmed) {
       try {
-        await api.delete(`/admin/companies/${companyId}`);
+        await adminService.deleteCompany(companyId);
         showAlert({ type: 'success', message: 'Company deleted successfully' });
         fetchData();
       } catch (error) {

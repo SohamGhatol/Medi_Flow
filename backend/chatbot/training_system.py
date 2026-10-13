@@ -261,6 +261,49 @@ class ChatbotTrainingSystem:
                     self.response_ratings = defaultdict(list, data.get('response_ratings', {}))
         except Exception as e:
             print(f"Error loading training data: {str(e)}")
+
+    def retrain_intent_model(self) -> Dict:
+        """Retrain intent classifier model and persist using save_model"""
+        from sklearn.feature_extraction.text import CountVectorizer
+        from sklearn.naive_bayes import MultinomialNB
+
+        # Default seeds
+        training_corpus = [
+            ("do you have paracetamol", "search_product"),
+            ("find amoxicillin", "search_product"),
+            ("add to cart", "add_to_cart"),
+            ("buy 2 tablets", "add_to_cart"),
+            ("view my cart", "view_cart"),
+            ("track my order", "track_order"),
+            ("order status", "track_order"),
+            ("order history", "order_history"),
+            ("side effects of aspirin", "drug_info"),
+            ("dosage of metformin", "drug_info"),
+            ("hello", "greeting"),
+            ("help me", "help")
+        ]
+
+        # Ingest feedback corrections
+        for log_entries in self.feedback_data.values():
+            for entry in log_entries:
+                if entry.get("feedback_type") == "intent_correction":
+                    f_data = entry.get("feedback_data", {})
+                    query = f_data.get("query")
+                    correct_intent = f_data.get("corrected_intent")
+                    if query and correct_intent:
+                        training_corpus.append((query, correct_intent))
+
+        texts = [t[0] for t in training_corpus]
+        labels = [t[1] for t in training_corpus]
+
+        vectorizer = CountVectorizer()
+        X = vectorizer.fit_transform(texts)
+        model = MultinomialNB()
+        model.fit(X, labels)
+
+        save_model(model, vectorizer)
+        return {"samples": len(texts), "classes": list(set(labels))}
+
     
     def suggest_improvements(self, query_analysis: Dict) -> List[str]:
         """Suggest improvements based on query analysis and historical data"""
@@ -343,3 +386,41 @@ class ConversationContext:
         self.history = []
         self.current_drug = None
         self.current_intent = None
+
+
+def _artifact_path(name: str) -> str:
+    from flask import current_app
+    try:
+        d = current_app.config.get("CHATBOT_ARTIFACT_DIR", "chatbot/artifacts")
+    except Exception:
+        d = "chatbot/artifacts"
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, name)
+
+
+def save_model(model, vectorizer):
+    try:
+        import joblib
+        joblib.dump({"model": model, "vectorizer": vectorizer}, _artifact_path("intent_clf.joblib"))
+    except Exception:
+        path = _artifact_path("intent_clf.pkl")
+        with open(path, "wb") as f:
+            pickle.dump({"model": model, "vectorizer": vectorizer}, f)
+
+
+def load_model():
+    joblib_path = _artifact_path("intent_clf.joblib")
+    if os.path.exists(joblib_path):
+        try:
+            import joblib
+            return joblib.load(joblib_path)
+        except Exception:
+            pass
+
+    pkl_path = _artifact_path("intent_clf.pkl")
+    if os.path.exists(pkl_path):
+        with open(pkl_path, "rb") as f:
+            return pickle.load(f)
+    return None
+
+

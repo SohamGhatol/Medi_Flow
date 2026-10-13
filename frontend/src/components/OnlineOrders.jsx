@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import { staffOrderService } from '../services/staffOrder.service';
 import { useAlert } from '../context/AlertContext';
 import StaffNavbar from './common/StaffNavbar';
+import StatusBadge from './common/StatusBadge';
+import { getUploadUrl } from '../config/env';
 
 const OnlineOrders = () => {
   const { showAlert, showPrompt } = useAlert();
@@ -36,13 +38,14 @@ const OnlineOrders = () => {
     return { start: today, end: today };
   });
 
-  const API_URL = 'http://localhost:5000/api';
+  const [prescriptionPageIndex, setPrescriptionPageIndex] = useState(0);
 
   useEffect(() => {
     fetchOrders();
   }, [filter, dateFilter, debouncedSearch]);
 
   useEffect(() => {
+    setPrescriptionPageIndex(0);
     if (selectedOrder && selectedOrder.prescription_uploaded) {
       fetchOcrData(selectedOrder.order_id);
     } else {
@@ -53,12 +56,9 @@ const OnlineOrders = () => {
   const fetchOcrData = async (orderId) => {
     try {
       setOcrLoading(true);
-      const token = localStorage.getItem('token');
-      const response = await axios.get(`${API_URL}/staff/online-orders/${orderId}/ocr`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (response.data.status !== 'NOT_PROCESSED') {
-        setOcrData(response.data);
+      const data = await staffOrderService.getOcr(orderId);
+      if (data && data.status !== 'NOT_PROCESSED') {
+        setOcrData(data);
       } else {
         setOcrData(null);
       }
@@ -73,7 +73,6 @@ const OnlineOrders = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('token');
       const params = {};
       
       if (filter === 'needs_review') {
@@ -92,12 +91,8 @@ const OnlineOrders = () => {
         params.search = debouncedSearch;
       }
 
-      const response = await axios.get(`${API_URL}/staff/online-orders`, {
-        headers: { Authorization: `Bearer ${token}` },
-        params
-      });
-      
-      setOrders(response.data.orders);
+      const res = await staffOrderService.list(params);
+      setOrders(res.orders || []);
     } catch (error) {
       console.error('Error fetching orders:', error);
     } finally {
@@ -114,13 +109,7 @@ const OnlineOrders = () => {
 
     try {
       setActionLoading(orderId);
-      const token = localStorage.getItem('token');
-      await axios.post(
-        `${API_URL}/staff/online-orders/${orderId}/review-prescription`,
-        { action, notes },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
+      await staffOrderService.reviewPrescription(orderId, { action, notes });
       showAlert({ type: 'success', message: `Prescription ${action}d successfully` });
       fetchOrders();
       setSelectedOrder(null);
@@ -135,12 +124,7 @@ const OnlineOrders = () => {
   const handleConfirmOcr = async (orderId) => {
     try {
       setOcrLoading(true);
-      const token = localStorage.getItem('token');
-      await axios.post(
-        `${API_URL}/staff/online-orders/${orderId}/ocr/confirm`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await staffOrderService.confirmOcr(orderId);
       showAlert({ type: 'success', message: 'OCR verification confirmed' });
       fetchOcrData(orderId);
     } catch (error) {
@@ -174,13 +158,7 @@ const OnlineOrders = () => {
 
     try {
       setActionLoading(orderId);
-      const token = localStorage.getItem('token');
-      await axios.put(
-        `${API_URL}/staff/online-orders/${orderId}/status`,
-        { status: finalStatus, otp: otp },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      
+      await staffOrderService.updateStatus(orderId, { status: finalStatus, otp });
       showAlert({ type: 'success', message: 'Order status updated successfully', title: 'Success' });
       fetchOrders();
       setEditingOrderId(null);
@@ -199,12 +177,7 @@ const OnlineOrders = () => {
   const handleRegenerateOtp = async (orderId) => {
     try {
       setOtpErrorModal(null);
-      const token = localStorage.getItem('token');
-      await axios.post(
-        `${API_URL}/staff/online-orders/${orderId}/regenerate-otp`,
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await staffOrderService.regenerateOtp(orderId);
       showAlert({ type: 'success', message: 'OTP Regenerated successfully', title: 'Success' });
       submitInlineStatus(orderId);
     } catch (err) {
@@ -405,31 +378,30 @@ const OnlineOrders = () => {
                       ₹{order.total_amount.toFixed(2)}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${getStatusColor(order.status)}`}>
-                        {order.status}
-                      </span>
+                      <StatusBadge status={order.status} />
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       {order.requires_prescription ? (
-                        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
-                            order.prescription_status === 'Pending' ? 'bg-yellow-50 text-yellow-700 ring-yellow-600/20' :
-                            order.prescription_status === 'Approved' ? 'bg-green-50 text-green-700 ring-green-600/20' :
-                            'bg-red-50 text-red-700 ring-red-600/20'
-                          }`}>
-                          {order.prescription_status}
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                          <StatusBadge status={order.prescription_status} />
+                          {order.prescription_pages_count > 1 && (
+                            <span className="text-[11px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
+                              {order.prescription_pages_count} pages
+                            </span>
+                          )}
+                        </div>
                       ) : (
                         <span className="text-slate-400 italic">N/A</span>
                       )}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center space-x-3">
-                        {order.needs_review && (
+                        {order.prescription_uploaded && (
                           <button
                             onClick={() => setSelectedOrder(order)}
-                            className="text-primary-600 hover:text-primary-800 transition-colors focus:outline-none focus:underline"
+                            className="text-primary-600 hover:text-primary-800 transition-colors focus:outline-none focus:underline font-medium"
                           >
-                            Review Rx
+                            {order.needs_review ? 'Review Rx' : 'View Rx'}
                           </button>
                         )}
                         
@@ -533,30 +505,122 @@ const OnlineOrders = () => {
             </div>
               
             <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Left Side: Original Image */}
-              <div>
-                <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4">Original Prescription</h4>
-                {selectedOrder.prescription_uploaded && selectedOrder.prescription_file_path ? (
-                  <div className="border border-slate-200 rounded-xl p-4 bg-white flex justify-center h-full items-start">
-                    <img 
-                      src={`http://localhost:5000/${selectedOrder.prescription_file_path}`}
-                      alt="Prescription"
-                      className="max-w-full h-auto max-h-[500px] object-contain rounded shadow-sm hover:scale-[1.02] transition-transform"
-                      onError={(e) => {
-                        e.target.onerror = null;
-                        e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23f8fafc" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%2394a3b8" font-family="sans-serif" font-size="16"%3EPrescription Image Not Available%3C/text%3E%3C/svg%3E';
-                      }}
-                    />
+              {/* Left Side: Original Image / Multi-Page Viewer */}
+              {(() => {
+                const filePaths = selectedOrder.prescription_file_paths && selectedOrder.prescription_file_paths.length > 0
+                  ? selectedOrder.prescription_file_paths
+                  : (selectedOrder.prescription_file_path ? [selectedOrder.prescription_file_path] : []);
+                const currentPath = filePaths[prescriptionPageIndex] || filePaths[0];
+                const isPdf = currentPath && currentPath.toLowerCase().endsWith('.pdf');
+
+                return (
+                  <div>
+                    <div className="flex justify-between items-center mb-3">
+                      <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider">
+                        Original Prescription {filePaths.length > 1 ? `(${filePaths.length} Pages)` : ''}
+                      </h4>
+                      {filePaths.length > 1 && (
+                        <div className="flex items-center space-x-1.5 bg-slate-100 px-2 py-1 rounded-lg">
+                          <button
+                            type="button"
+                            disabled={prescriptionPageIndex === 0}
+                            onClick={() => setPrescriptionPageIndex(p => Math.max(0, p - 1))}
+                            className="px-2 py-0.5 text-xs font-semibold rounded bg-white shadow-xs hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                          >
+                            &larr; Prev
+                          </button>
+                          <span className="text-xs font-bold text-slate-700 px-1">
+                            {prescriptionPageIndex + 1} / {filePaths.length}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={prescriptionPageIndex >= filePaths.length - 1}
+                            onClick={() => setPrescriptionPageIndex(p => Math.min(filePaths.length - 1, p + 1))}
+                            className="px-2 py-0.5 text-xs font-semibold rounded bg-white shadow-xs hover:bg-slate-50 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                          >
+                            Next &rarr;
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {selectedOrder.prescription_uploaded && currentPath ? (
+                      <div className="border border-slate-200 rounded-xl p-4 bg-white flex flex-col items-center shadow-xs">
+                        {isPdf ? (
+                          <div className="w-full text-center py-10">
+                            <svg className="w-16 h-16 mx-auto text-red-500 mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                            <p className="text-sm font-semibold text-slate-700 mb-3">PDF Prescription Document (Page {prescriptionPageIndex + 1})</p>
+                            <a
+                              href={getUploadUrl(currentPath)}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 shadow-sm"
+                            >
+                              Open PDF in New Tab &rarr;
+                            </a>
+                          </div>
+                        ) : (
+                          <div className="w-full flex flex-col items-center">
+                            <img 
+                              src={getUploadUrl(currentPath)}
+                              alt={`Prescription Page ${prescriptionPageIndex + 1}`}
+                              className="max-w-full h-auto max-h-[440px] object-contain rounded shadow-sm hover:scale-[1.02] transition-transform cursor-pointer"
+                              onClick={() => window.open(getUploadUrl(currentPath), '_blank')}
+                              onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect fill="%23f8fafc" width="400" height="300"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" fill="%2394a3b8" font-family="sans-serif" font-size="16"%3EPrescription Image Not Available%3C/text%3E%3C/svg%3E';
+                              }}
+                            />
+                            <div className="mt-3 flex justify-between w-full text-xs text-slate-500 px-1">
+                              <a 
+                                href={getUploadUrl(currentPath)} 
+                                target="_blank" 
+                                rel="noreferrer"
+                                className="text-indigo-600 hover:underline flex items-center font-medium"
+                              >
+                                <svg className="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                                Open Full Resolution
+                              </a>
+                              <span className="font-medium text-slate-600">Page {prescriptionPageIndex + 1} of {filePaths.length}</span>
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Page Selector Badges for Multiple Pages */}
+                        {filePaths.length > 1 && (
+                          <div className="flex flex-wrap gap-2 mt-4 pt-3 border-t border-slate-100 w-full justify-center">
+                            {filePaths.map((path, idx) => (
+                              <button
+                                key={idx}
+                                type="button"
+                                onClick={() => setPrescriptionPageIndex(idx)}
+                                className={`px-3 py-1.5 text-xs font-bold rounded-lg border transition ${
+                                  idx === prescriptionPageIndex
+                                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                                }`}
+                              >
+                                Page {idx + 1}
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="border-2 border-dashed border-slate-300 rounded-xl p-12 text-center bg-slate-50 h-full flex flex-col justify-center">
+                        <svg className="mx-auto h-12 w-12 text-slate-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <p className="text-sm font-medium text-slate-600">Prescription not available</p>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <div className="border-2 border-dashed border-slate-300 rounded-xl p-12 text-center bg-slate-50 h-full flex flex-col justify-center">
-                    <svg className="mx-auto h-12 w-12 text-slate-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                    <p className="text-sm font-medium text-slate-600">Prescription not available</p>
-                  </div>
-                )}
-              </div>
+                );
+              })()}
               
               {/* Right Side: OCR Extractions */}
               <div className="flex flex-col h-full">

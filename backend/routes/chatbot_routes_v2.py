@@ -8,6 +8,9 @@ from models.chatbot_kb import ChatbotLog, db
 from routes.customer_auth_routes import customer_token_required
 from datetime import datetime
 import json
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Import new chatbot components
 from chatbot.chatbot_engine_v2 import chatbot_engine, Intent
@@ -406,12 +409,12 @@ def chatbot_query_v2():
             db.session.commit()
             response_data['log_id'] = chat_log.id
         except Exception as log_error:
-            print(f"Error logging chat: {log_error}")
+            logger.warning("Error logging chat: %s", log_error)
         
         return jsonify(response_data), 200
         
     except Exception as e:
-        print(f"Chatbot error: {str(e)}")
+        logger.error("Chatbot error: %s", e, exc_info=True)
         return jsonify({
             'message': 'Error processing query',
             'error': str(e),

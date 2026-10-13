@@ -54,6 +54,10 @@ def init_database():
             db.session.commit()
             print("Sample companies created successfully")
         
+        # Seed chatbot knowledge base
+        from chatbot.loader import seed_chatbot_kb
+        seed_chatbot_kb()
+        
         print("Database initialization completed!")
 
 if __name__ == '__main__':

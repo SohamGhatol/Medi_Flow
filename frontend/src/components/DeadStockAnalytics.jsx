@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import api from '../services/api';
+import { deadStockService } from '../services/deadStock.service';
 import { 
   AlertTriangle, Search, Filter, Calendar, TrendingDown,
   PackageX, IndianRupee, Clock, ShieldAlert, X
@@ -25,8 +25,8 @@ const DeadStockAnalytics = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/reports/dead-stock');
-      setData(res.data);
+      const resData = await deadStockService.getReport();
+      setData(resData || { summary: {}, items: [] });
     } catch (err) {
       console.error(err);
       showAlert({ type: 'error', message: 'Failed to fetch dead stock data', title: 'Error' });
