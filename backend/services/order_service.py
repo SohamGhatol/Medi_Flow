@@ -18,6 +18,28 @@ from services.inventory_service import InventoryService
 from services.notification_service import notifier
 from services.ocr_service import start_ocr_async
 from utils.files import save_upload, MAX_FILES_PER_ORDER
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+def _send_notification_safely(order, is_otp=False):
+    try:
+        if is_otp:
+            notifier.send_delivery_otp(order)
+        else:
+            notifier.send_order_status(order)
+    except Exception as e:
+        logger.warning(f"Notification dispatch failed for order {getattr(order, 'order_id', None)}: {e}")
+
+
+def _start_ocr_safely(order_id, file_path):
+    try:
+        start_ocr_async(order_id, file_path)
+    except Exception as e:
+        logger.warning(f"Async OCR dispatch failed for order {order_id}: {e}")
+
+
 
 UPLOAD_FOLDER = 'uploads/prescriptions'
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
@@ -170,11 +192,11 @@ class OrderService:
         db.session.commit()
 
         # Send notification
-        notifier.send_order_status(order)
+        _send_notification_safely(order)
 
         # Fire async OCR on first prescription page if present
         if has_rx_items and saved_paths:
-            start_ocr_async(order.order_id, saved_paths[0])
+            _start_ocr_safely(order.order_id, saved_paths[0])
 
         return order
 
@@ -194,7 +216,7 @@ class OrderService:
 
         if new_status == OrderStatus.OUT_FOR_DELIVERY and order.status != OrderStatus.OUT_FOR_DELIVERY:
             order.delivery_otp = f"{secrets.randbelow(10000):04d}"
-            notifier.send_delivery_otp(order)
+            _send_notification_safely(order, is_otp=True)
 
         if new_status == OrderStatus.DELIVERED:
             if not otp or otp != order.delivery_otp:
@@ -215,7 +237,7 @@ class OrderService:
         ))
 
         db.session.commit()
-        notifier.send_order_status(order)
+        _send_notification_safely(order)
         return order
 
     @staticmethod
@@ -257,7 +279,7 @@ class OrderService:
         ))
 
         db.session.commit()
-        notifier.send_order_status(order)
+        _send_notification_safely(order)
         return order
 
     @staticmethod
@@ -292,7 +314,7 @@ class OrderService:
         ))
 
         db.session.commit()
-        notifier.send_order_status(order)
+        _send_notification_safely(order)
         return order
 
     @staticmethod
@@ -306,7 +328,7 @@ class OrderService:
 
         order.delivery_otp = f"{secrets.randbelow(10000):04d}"
         db.session.commit()
-        notifier.send_delivery_otp(order)
+        _send_notification_safely(order, is_otp=True)
         return order.delivery_otp
 
     @staticmethod
