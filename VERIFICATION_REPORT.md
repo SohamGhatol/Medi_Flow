@@ -1,13 +1,13 @@
 # VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 7 - Release checklist and handover)
 
-Generated automatically on: 2026-10-13 20:57:05 UTC
+Generated automatically on: 2026-10-13 21:00:35 UTC
 
 This document contains real, unedited command execution outputs proving system behavior, test depth, and CI pipeline setup.
 
 ---
 
 ### 1. Fresh DB from Migrations & Seeding
-**Status:** PASS (Exit: 0, Duration: 6.25s)
+**Status:** PASS (Exit: 0, Duration: 6.10s)
 ```
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
@@ -18,13 +18,13 @@ Database initialization completed!
 One-Stop Pharmacy Seed Complete!
 Added 0 new medicines.
 Updated 43 existing medicines.
-Total catalog size: 117 medicines.
+Total catalog size: 121 medicines.
 ```
 
 ---
 
 ### 2. Migration Downgrade/Upgrade Round Trip
-**Status:** PASS (Exit: 0, Duration: 3.17s)
+**Status:** PASS (Exit: 0, Duration: 3.12s)
 ```
 Downgrade:
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
@@ -39,7 +39,7 @@ INFO  [alembic.runtime.migration] Running upgrade 4cefa63d7d3b -> d16e5312bce3, 
 ---
 
 ### 3. Backend Pytest & Code Coverage (Modular Suites)
-**Status:** PASS (Exit: 0, Duration: 12.80s)
+**Status:** PASS (Exit: 0, Duration: 12.06s)
 ```
 ============================= test session starts =============================
 platform win32 -- Python 3.10.1, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\soham\AppData\Local\Programs\Python\Python310\python.exe
@@ -138,13 +138,13 @@ services\sales_service.py              82     29    65%   39, 43, 47-48, 93-94, 
 services\supplier_service.py           52     12    77%   17-20, 26, 44, 47, 51, 53, 55, 57, 66
 -----------------------------------------------------------------
 TOTAL                                3168   1675    47%
-============================= 38 passed in 9.48s ==============================
+============================= 38 passed in 9.06s ==============================
 ```
 
 ---
 
 ### 4. Ruff Linter & Vulture Dead Code Analysis
-**Status:** FAIL (Exit: 1, Duration: 1.25s)
+**Status:** FAIL (Exit: 1, Duration: 0.38s)
 ```
 Ruff:
 I001 [*] Import block is un-sorted or un-formatted
@@ -1575,7 +1575,7 @@ Vulture:
 ---
 
 ### 5. Frontend Unit Tests & Production Build
-**Status:** PASS (Exit: 0, Duration: 30.36s)
+**Status:** PASS (Exit: 0, Duration: 26.38s)
 ```
 Tests:
 > msms-frontend@1.0.0 test
@@ -1589,26 +1589,26 @@ Tests:
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:50244) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:46624) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/httpClient.test.js
-(node:39756) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:29112) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/authStore.test.js
-(node:48532) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:47180) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/format.test.js
-(node:37640) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:45312) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-PASS src/__tests__/usePosCart.test.js (5.283 s)
-(node:21256) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PASS src/__tests__/usePosCart.test.js
+(node:34912) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-PASS src/__tests__/StatusBadge.test.js (5.328 s)
-(node:25132) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PASS src/__tests__/StatusBadge.test.js
+(node:42660) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:26612) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:34056) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-PASS src/__tests__/ProtectedRoute.test.js (5.51 s)
+PASS src/__tests__/ProtectedRoute.test.js
   ● Console
 
     console.warn
@@ -1671,10 +1671,10 @@ PASS src/__tests__/ProtectedRoute.test.js (5.51 s)
       at render (node_modules/@testing-library/react/dist/pure.js:271:10)
       at Object.<anonymous> (src/__tests__/ProtectedRoute.test.js:17:13)
 
-(node:29384) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:28528) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-PASS src/__tests__/useSuppliers.test.js (5.697 s)
-PASS src/__tests__/CheckoutValidation.test.js (5.823 s)
+PASS src/__tests__/useSuppliers.test.js
+PASS src/__tests__/CheckoutValidation.test.js
   ● Console
 
     console.warn
@@ -1741,7 +1741,7 @@ PASS src/__tests__/CheckoutValidation.test.js (5.823 s)
 Test Suites: 8 passed, 8 total
 Tests:       26 passed, 26 total
 Snapshots:   0 total
-Time:        8.199 s, estimated 10 s
+Time:        5.365 s
 Ran all test suites.
 
 Build:
@@ -1841,8 +1841,8 @@ To ignore, add // eslint-disable-next-line to the line before.
 
 File sizes after gzip:
 
-  216.03 kB (+176 B)  build\static\js\main.6e393218.js
-  12.21 kB (+288 B)   build\static\css\main.6d861eaf.css
+  216.41 kB (+383 B)  build\static\js\main.badc6b6b.js
+  12.42 kB (+207 B)   build\static\css\main.6575d300.css
   3.53 kB             build\static\js\735.60d9a66a.chunk.js
   2.4 kB              build\static\js\658.107db75e.chunk.js
   2.36 kB             build\static\js\736.c8114b82.chunk.js
@@ -1861,7 +1861,7 @@ Find out more about deployment here:
   https://cra.link/deployment
 
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:36916) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:40812) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
   npx update-browserslist-db@latest
@@ -1931,7 +1931,7 @@ backend/routes/chatbot_routes_v2.py:409: db.session.commit()
 ---
 
 ### 7. Concurrency & Invariant Load Simulation
-**Status:** PASS (Exit: 0, Duration: 10.83s)
+**Status:** PASS (Exit: 0, Duration: 9.48s)
 ```
 Simulation (100 Sales Invariant Check):
 >>> Starting 100-sale simulation (Phase 5.1 Data Integrity & Concurrency)...
@@ -1939,7 +1939,7 @@ Pool of available medicines for sales: 75
 
 Simulation complete: 100 successful sales, 0 failed sales.
 >>> Running Stock Reconciliation Invariant Check...
-SUCCESS: Invariant verified! 0 discrepancies found across all 119 medicines.
+SUCCESS: Invariant verified! 0 discrepancies found across all 123 medicines.
 
 DB Heads:
 d16e5312bce3 (head)
@@ -1954,26 +1954,26 @@ INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogener
 INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
 INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
 INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
-INFO  [alembic.ddl.postgresql] Detected sequence named 'medicine_batches_batch_id_seq' as owned by integer column 'medicine_batches(batch_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'roles_role_id_seq' as owned by integer column 'roles(role_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'customers_customer_id_seq' as owned by integer column 'customers(customer_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'medicines_medicine_id_seq' as owned by integer column 'medicines(medicine_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'cart_items_cart_item_id_seq' as owned by integer column 'cart_items(cart_item_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'sale_items_sale_item_id_seq' as owned by integer column 'sale_items(sale_item_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'users_user_id_seq' as owned by integer column 'users(user_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'sales_sale_id_seq' as owned by integer column 'sales(sale_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'suppliers_supplier_id_seq' as owned by integer column 'suppliers(supplier_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'order_status_history_history_id_seq' as owned by integer column 'order_status_history(history_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'sale_batch_allocations_allocation_id_seq' as owned by integer column 'sale_batch_allocations(allocation_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_logs_id_seq' as owned by integer column 'chatbot_logs(id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'order_items_order_item_id_seq' as owned by integer column 'order_items(order_item_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_kb_id_seq' as owned by integer column 'chatbot_kb(id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'order_batch_allocations_allocation_id_seq' as owned by integer column 'order_batch_allocations(allocation_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'purchases_purchase_id_seq' as owned by integer column 'purchases(purchase_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'prescription_ocr_results_id_seq' as owned by integer column 'prescription_ocr_results(id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'companies_company_id_seq' as owned by integer column 'companies(company_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'order_status_history_history_id_seq' as owned by integer column 'order_status_history(history_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_kb_id_seq' as owned by integer column 'chatbot_kb(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'roles_role_id_seq' as owned by integer column 'roles(role_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'sale_batch_allocations_allocation_id_seq' as owned by integer column 'sale_batch_allocations(allocation_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'sales_sale_id_seq' as owned by integer column 'sales(sale_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'medicine_batches_batch_id_seq' as owned by integer column 'medicine_batches(batch_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'orders_order_id_seq' as owned by integer column 'orders(order_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'order_batch_allocations_allocation_id_seq' as owned by integer column 'order_batch_allocations(allocation_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'medicines_medicine_id_seq' as owned by integer column 'medicines(medicine_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'users_user_id_seq' as owned by integer column 'users(user_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'prescription_medicine_extractions_id_seq' as owned by integer column 'prescription_medicine_extractions(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'customers_customer_id_seq' as owned by integer column 'customers(customer_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'prescription_ocr_results_id_seq' as owned by integer column 'prescription_ocr_results(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_logs_id_seq' as owned by integer column 'chatbot_logs(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'companies_company_id_seq' as owned by integer column 'companies(company_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'sale_items_sale_item_id_seq' as owned by integer column 'sale_items(sale_item_id)', assuming SERIAL and omitting
 
 Concurrency Pytest:
 ============================= test session starts =============================
@@ -1989,7 +1989,7 @@ tests/test_concurrency.py::test_two_online_orders_for_last_unit PASSED   [ 50%]
 tests/test_concurrency.py::test_receive_purchase_concurrent_duplicate PASSED [ 75%]
 tests/test_concurrency.py::test_double_click_place_order_same_customer PASSED [100%]
 
-============================== 4 passed in 2.50s ==============================
+============================== 4 passed in 1.89s ==============================
 ```
 
 ---
