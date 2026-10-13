@@ -17,6 +17,7 @@ from models.prescription_ocr import PrescriptionMedicineExtraction, Prescription
 from services.inventory_service import InventoryService
 from services.notification_service import notifier
 from services.ocr_service import start_ocr_async
+from utils.files import save_upload, MAX_FILES_PER_ORDER
 
 UPLOAD_FOLDER = 'uploads/prescriptions'
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}
@@ -99,17 +100,17 @@ class OrderService:
         if has_rx_items:
             if not files_to_process:
                 raise ValidationError("Your cart contains prescription medicines. Please upload a valid prescription.")
-            
-            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-            for idx, f in enumerate(files_to_process):
-                ext = f.filename.rsplit('.', 1)[-1].lower() if '.' in f.filename else ''
-                if ext not in ALLOWED_EXTENSIONS:
-                    raise ValidationError("Invalid file type. Allowed: PNG, JPG, JPEG, PDF")
 
-                filename = secure_filename(f"{customer.customer_id}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{idx}_{f.filename}")
-                file_path = os.path.join(UPLOAD_FOLDER, filename)
-                f.save(file_path)
-                saved_paths.append(file_path)
+            if len(files_to_process) > MAX_FILES_PER_ORDER:
+                raise ValidationError(f"Maximum {MAX_FILES_PER_ORDER} prescription files allowed per order")
+
+            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+            for f in files_to_process:
+                if isinstance(f, str):
+                    saved_paths.append(f)
+                else:
+                    saved_filename = save_upload(f, UPLOAD_FOLDER)
+                    saved_paths.append(os.path.join(UPLOAD_FOLDER, saved_filename))
 
         prescription_file_path = json.dumps(saved_paths) if len(saved_paths) > 1 else (saved_paths[0] if saved_paths else None)
 
