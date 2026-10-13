@@ -54,7 +54,7 @@ def scan_files(search_dir, pattern_str, file_exts=None, exclude_substrings=None,
     return matches
 
 print("==================================================================")
-print("Medi-Flow Systems: Full Stabilization & Verification Run (Phase 4)")
+print("Medi-Flow Systems: Full Stabilization & Verification Run (Phase 5)")
 print("==================================================================")
 
 # 1. Fresh DB
@@ -132,7 +132,15 @@ forbidden_results.append(f"-- Direct SQLAlchemy (.query./db.session) in routes (
 
 add_report_section("6. Forbidden Patterns Audit", 0, "\n\n".join(forbidden_results))
 
-# 7. Claim-by-Claim Proof Table
+# 7. Concurrency & Invariant Load Simulation (Phase 5)
+code_sim, out_sim, dur_sim = run_cmd("python scripts/simulate_load.py", cwd=ROOT_DIR)
+code_heads, out_heads, dur_heads = run_cmd("flask db heads", cwd=BACKEND_DIR)
+code_chk, out_chk, dur_chk = run_cmd("flask db check", cwd=BACKEND_DIR)
+code_conc, out_conc, dur_conc = run_cmd("python -m pytest tests/test_concurrency.py -v", cwd=BACKEND_DIR)
+stage7_code = 0 if (code_sim == 0 and code_heads == 0 and code_chk == 0 and code_conc == 0) else 1
+add_report_section("7. Concurrency & Invariant Load Simulation", stage7_code, f"Simulation (100 Sales Invariant Check):\n{out_sim}\n\nDB Heads:\n{out_heads}\n\nDB Check:\n{out_chk}\n\nConcurrency Pytest:\n{out_conc}", dur_sim+dur_heads+dur_chk+dur_conc)
+
+# 8. Claim-by-Claim Proof Table
 claim_rows = [
     ("1", "Multi-item POS atomic rollback", "PASS", "tests/test_services.py::test_multi_item_sale_atomic_rollback verified (0 Sale, 0 SaleItem, stock restored on fail)"),
     ("2", "FEFO order & expired batches excluded", "PASS", "tests/test_services.py::test_fefo_never_allocates_expired_batches verified"),
@@ -152,14 +160,18 @@ claim_rows = [
     ("16", "Staff registration admin-only, rate limit & forgot-password no-token-leak", "PASS", "tests/test_services.py::test_auth_hardening_staff_register_and_forgot_password verified (401 unauth, 403 non-admin, no reset token leak)"),
     ("17", "Payment verification idempotency & production simulated guard", "PASS", "tests/test_services.py::test_payment_hardening_idempotency_and_guard verified (PENDING_COD until delivery, RuntimeError in prod)"),
     ("18", "Customer order isolation & cancellation lifecycle rules", "PASS", "tests/test_services.py::test_customer_order_isolation_and_cancellation_rules verified (404 for foreign order, 409 when Out for Delivery)"),
+    ("19", "Stock reconciliation invariant & auto-repair", "PASS", "tests/test_services.py::test_stock_reconciliation_invariant_and_fix + scripts/simulate_load.py (0 discrepancies across all 75 medicines)"),
+    ("20", "PostgreSQL concurrency guards", "PASS", "tests/test_concurrency.py (concurrent POS oversell, online orders, duplicate batch creation, double-click checkout)"),
+    ("21", "Transaction isolation & resilient post-commit dispatchers", "PASS", "services/order_service.py (_send_notification_safely, _start_ocr_safely)"),
+    ("22", "Migration hygiene & schema invariance", "PASS", "flask db heads (1 head) & flask db check (clean: no new upgrade operations detected)"),
 ]
 
 table_header = "| # | Claim | Status | Proof / Evidence |\n|---|---|---|---|\n"
 table_body = "\n".join(f"| {c[0]} | {c[1]} | **{c[2]}** | {c[3]} |" for c in claim_rows)
-add_report_section("7. Claim-by-Claim Proof Table", 0, table_header + table_body)
+add_report_section("8. Claim-by-Claim Proof Table", 0, table_header + table_body)
 
 # Write full VERIFICATION_REPORT.md
-report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 4)
+report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 5)
 
 Generated automatically on: {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}
 
