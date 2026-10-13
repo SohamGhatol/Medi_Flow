@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useParams } from 'react-router-dom';
-import { orders } from '../services/customerApi';
+import { customerOrderService } from '../services/customerOrder.service';
+import { useCustomerStore } from '../stores/customerStore';
 import { useAlert } from '../context/AlertContext';
 import CustomerNavbar from './common/CustomerNavbar';
 import { RefreshCw } from 'lucide-react';
@@ -16,7 +17,7 @@ const CustomerDashboard = () => {
   const [loadingDetails, setLoadingDetails] = useState(false);
   
   const navigate = useNavigate();
-  const customer = JSON.parse(localStorage.getItem('customer') || '{}');
+  const customer = useCustomerStore((s) => s.customer) || {};
 
   useEffect(() => {
     fetchOrders();
@@ -33,8 +34,8 @@ const CustomerDashboard = () => {
   const fetchOrders = async () => {
     try {
       setLoading(true);
-      const response = await orders.getAll();
-      setOrderList(response.data);
+      const data = await customerOrderService.getOrders();
+      setOrderList(data || []);
     } catch (error) {
       console.error('Error fetching orders:', error);
     } finally {
@@ -45,8 +46,8 @@ const CustomerDashboard = () => {
   const fetchOrderDetails = async (id) => {
     try {
       setLoadingDetails(true);
-      const response = await orders.getById(id);
-      setSelectedOrder(response.data);
+      const data = await customerOrderService.getOrderDetails(id);
+      setSelectedOrder(data);
     } catch (error) {
       console.error('Error fetching order details:', error);
       navigate('/customer/orders'); // redirect back if error
@@ -58,8 +59,7 @@ const CustomerDashboard = () => {
   const handleLogout = async () => {
     const confirmed = await showConfirm('Are you sure you want to logout from Medi-Flow?', 'Confirm Logout', 'Logout');
     if (confirmed) {
-      localStorage.removeItem('customerToken');
-      localStorage.removeItem('customer');
+      useCustomerStore.getState().logout();
       navigate('/customer/login');
     }
   };

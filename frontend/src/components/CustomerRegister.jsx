@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { customerAuth } from '../services/customerApi';
+import { customerAuthService } from '../services/customerAuth.service';
 import { useAlert } from '../context/AlertContext';
 
 const CustomerRegister = () => {
@@ -130,7 +130,7 @@ const CustomerRegister = () => {
 
     try {
       const { confirmPassword, ...registerData } = formData;
-      await customerAuth.register(registerData);
+      await customerAuthService.register(registerData);
       
       showAlert({ type: 'success', message: 'Account created successfully! Please sign in to continue.' });
       navigate('/customer/login');

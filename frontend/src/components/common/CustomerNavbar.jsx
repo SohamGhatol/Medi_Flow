@@ -1,29 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { customerAuth, cart as cartApi } from '../../services/customerApi';
+import { customerAuthService } from '../../services/customerAuth.service';
+import { cartService } from '../../services/cart.service';
+import { useCustomerStore } from '../../stores/customerStore';
 import { useAlert } from '../../context/AlertContext';
 
 const CustomerNavbar = () => {
   const navigate = useNavigate();
   const { showConfirm } = useAlert();
-  const [customer, setCustomer] = useState({});
+  const token = useCustomerStore((s) => s.token);
+  const storedCustomer = useCustomerStore((s) => s.customer);
+  const logoutCustomer = useCustomerStore((s) => s.logout);
+  const [customer, setCustomer] = useState(storedCustomer || {});
   const [cartCount, setCartCount] = useState(0);
 
   useEffect(() => {
-    const token = localStorage.getItem('customerToken');
     if (token) {
-      // Read customer from localStorage as immediate fallback
-      try {
-        const stored = JSON.parse(localStorage.getItem('customer') || '{}');
-        if (stored.name) setCustomer(stored);
-      } catch (e) {}
+      if (storedCustomer && storedCustomer.name) {
+        setCustomer(storedCustomer);
+      }
       fetchCustomerDetails();
       fetchCartCount();
     }
 
     // Listen for cross-component cart updates
     const handleCartUpdate = () => {
-      if (localStorage.getItem('customerToken')) {
+      if (useCustomerStore.getState().token) {
         fetchCartCount();
       }
     };
@@ -33,12 +35,12 @@ const CustomerNavbar = () => {
     return () => {
       window.removeEventListener('cartUpdated', handleCartUpdate);
     };
-  }, []);
+  }, [token, storedCustomer]);
 
   const fetchCustomerDetails = async () => {
     try {
-      const response = await customerAuth.getProfile();
-      setCustomer(response.data);
+      const data = await customerAuthService.getProfile();
+      setCustomer(data);
     } catch (error) {
       console.error('Error fetching customer details:', error);
     }
@@ -46,8 +48,8 @@ const CustomerNavbar = () => {
 
   const fetchCartCount = async () => {
     try {
-      const response = await cartApi.getCount();
-      setCartCount(response.data.count);
+      const data = await cartService.getCount();
+      setCartCount(data.count ?? data);
     } catch (error) {
       console.error('Error fetching cart count:', error);
     }
@@ -56,13 +58,12 @@ const CustomerNavbar = () => {
   const handleLogout = async () => {
     const confirmed = await showConfirm('Are you sure you want to logout from Medi-Flow?', 'Confirm Logout', 'Logout');
     if (confirmed) {
-      localStorage.removeItem('customerToken');
-      localStorage.removeItem('customer');
+      logoutCustomer();
       navigate('/');
     }
   };
 
-  const isLoggedIn = !!localStorage.getItem('customerToken');
+  const isLoggedIn = Boolean(token);
 
   return (
     <nav className="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-50">

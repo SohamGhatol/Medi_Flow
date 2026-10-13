@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { customerAuth } from '../services/customerApi';
+import { customerAuthService } from '../services/customerAuth.service';
+import { useCustomerStore } from '../stores/customerStore';
 import { useAlert } from '../context/AlertContext';
 
 const CustomerLogin = () => {
@@ -15,6 +16,7 @@ const CustomerLogin = () => {
   
   const navigate = useNavigate();
   const { showAlert } = useAlert();
+  const loginCustomer = useCustomerStore((s) => s.login);
 
   const validateField = (name, value) => {
     let error = '';
@@ -58,16 +60,18 @@ const CustomerLogin = () => {
     setLoading(true);
 
     try {
-      const response = await customerAuth.login(formData);
+      const data = await customerAuthService.login(formData);
       
-      // Store token and customer data
-      localStorage.setItem('customerToken', response.data.token);
-      localStorage.setItem('customer', JSON.stringify(response.data.customer));
+      // Store token and customer data in store and localStorage
+      loginCustomer({
+        token: data.token,
+        customer: data.customer
+      });
       
       // Redirect to shop
       navigate('/shop');
     } catch (err) {
-      const errMsg = err.response?.data?.message || 'Login failed. Please try again.';
+      const errMsg = err.response?.data?.message || err.message || 'Login failed. Please try again.';
       showAlert({ type: 'error', message: errMsg });
     } finally {
       setLoading(false);

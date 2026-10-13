@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { cart, orders } from '../services/customerApi';
+import { cartService } from '../services/cart.service';
+import { customerOrderService } from '../services/customerOrder.service';
+import { useCustomerStore } from '../stores/customerStore';
 
 const Checkout = () => {
   const [step, setStep] = useState(1);
@@ -27,14 +29,14 @@ const Checkout = () => {
   const fetchCartAndValidate = async () => {
     try {
       setLoading(true);
-      const cartResponse = await cart.get();
+      const data = await cartService.getCart();
       
-      if (cartResponse.data.item_count === 0) {
+      if (!data || data.item_count === 0) {
         navigate('/cart');
         return;
       }
       
-      setCartData(cartResponse.data);
+      setCartData(data);
     } catch (error) {
       setError('Failed to load cart');
     } finally {
@@ -43,7 +45,7 @@ const Checkout = () => {
   };
 
   const loadCustomerAddress = () => {
-    const customer = JSON.parse(localStorage.getItem('customer') || '{}');
+    const customer = useCustomerStore.getState().customer || {};
     if (customer.address) {
       setShippingAddress({
         address: customer.address || '',
@@ -112,14 +114,14 @@ const Checkout = () => {
         formData.append('prescription', file);
       });
 
-      const response = await orders.place(formData);
+      const response = await customerOrderService.placeOrder(formData);
       
       // Navigate to order confirmation
       navigate('/order-confirmation', { 
         state: { 
-          orderId: response.data.order_id,
-          total: response.data.total,
-          requiresReview: response.data.requires_prescription_review
+          orderId: response.order_id || response.data?.order_id,
+          total: response.total || response.data?.total,
+          requiresReview: response.requires_prescription_review || response.data?.requires_prescription_review
         } 
       });
     } catch (err) {

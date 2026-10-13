@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { orders } from '../services/customerApi';
+import { customerOrderService } from '../services/customerOrder.service';
 import StatusBadge from './common/StatusBadge';
 import { RefreshCw } from 'lucide-react';
 
@@ -17,8 +17,8 @@ const OrderTracking = () => {
   const fetchTracking = async () => {
     try {
       setLoading(true);
-      const response = await orders.track(orderId);
-      setTrackingData(response.data);
+      const data = await customerOrderService.trackOrder(orderId);
+      setTrackingData(data);
     } catch (error) {
       console.error('Error fetching tracking:', error);
     } finally {

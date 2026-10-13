@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { orders } from '../services/customerApi';
+import { customerOrderService } from '../services/customerOrder.service';
 import CustomerNavbar from './common/CustomerNavbar';
 import StatusBadge from './common/StatusBadge';
 import { 
@@ -23,8 +23,8 @@ const OrderDetails = () => {
     try {
       setLoading(true);
       setError('');
-      const response = await orders.getById(orderId);
-      setOrder(response.data);
+      const data = await customerOrderService.getOrderDetails(orderId);
+      setOrder(data);
     } catch (err) {
       console.error('Error fetching order details:', err);
       setError('Unable to load order details. Please verify the order number.');

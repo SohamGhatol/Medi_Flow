@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import { orders } from '../services/customerApi';
+import { customerOrderService } from '../services/customerOrder.service';
 
 const OrderConfirmation = () => {
   const location = useLocation();
@@ -15,10 +15,10 @@ const OrderConfirmation = () => {
     if (isPolling && orderId) {
       intervalId = setInterval(async () => {
         try {
-          const res = await orders.getOcr(orderId);
-          if (res.data && res.data.status) {
-            setOcrData(res.data);
-            if (res.data.status === 'COMPLETED' || res.data.status === 'VERIFIED' || res.data.status === 'FAILED') {
+          const res = await customerOrderService.getOcrResults(orderId);
+          if (res && res.status) {
+            setOcrData(res);
+            if (res.status === 'COMPLETED' || res.status === 'VERIFIED' || res.status === 'FAILED') {
               setIsPolling(false);
             }
           }

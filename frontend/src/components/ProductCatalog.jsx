@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { products, cart } from '../services/customerApi';
+import { shopService } from '../services/shop.service';
+import { cartService } from '../services/cart.service';
+import { useCustomerStore } from '../stores/customerStore';
 import { useAlert } from '../context/AlertContext';
 import CustomerNavbar from './common/CustomerNavbar';
 import { getUploadUrl } from '../config/env';
@@ -68,9 +70,9 @@ const ProductCatalog = () => {
         per_page: 12
       };
       
-      const response = await products.getAll(params);
-      setProductList(response.data.products);
-      setPagination(response.data.pagination);
+      const data = await shopService.getProducts(params);
+      setProductList(data.products || []);
+      setPagination(data.pagination || { page: 1, pages: 1, total: 0 });
     } catch (error) {
       console.error('Error fetching products:', error);
     } finally {
@@ -80,8 +82,8 @@ const ProductCatalog = () => {
 
   const fetchCartCount = async () => {
     try {
-      const response = await cart.getCount();
-      setCartCount(response.data.count);
+      const data = await cartService.getCount();
+      setCartCount(data.count ?? data);
     } catch (error) {
       console.error('Error fetching cart count:', error);
     }
@@ -90,7 +92,7 @@ const ProductCatalog = () => {
   const handleAddToCart = async (e, productId) => {
     e.stopPropagation(); // Prevent card click
     
-    const token = localStorage.getItem('customerToken');
+    const token = useCustomerStore.getState().token;
     if (!token) {
       showAlert({ type: 'warning', message: 'Please login to add items to cart' });
       navigate('/customer/login');
@@ -100,7 +102,7 @@ const ProductCatalog = () => {
     try {
       setAddingState(prev => ({ ...prev, [productId]: 'adding' }));
       
-      await cart.add({ medicine_id: productId, quantity: 1 });
+      await cartService.addToCart({ medicine_id: productId, quantity: 1 });
       fetchCartCount();
       window.dispatchEvent(new Event('cartUpdated'));
       
@@ -127,13 +129,12 @@ const ProductCatalog = () => {
   const handleLogout = async () => {
     const confirmed = await showConfirm('Are you sure you want to logout from Medi-Flow?', 'Confirm Logout', 'Logout');
     if (confirmed) {
-      localStorage.removeItem('customerToken');
-      localStorage.removeItem('customer');
+      useCustomerStore.getState().logout();
       navigate('/customer/login');
     }
   };
 
-  const customer = JSON.parse(localStorage.getItem('customer') || '{}');
+  const customer = useCustomerStore.getState().customer || {};
 
   const ProductSkeleton = () => (
     <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden animate-pulse">

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { cart } from '../services/customerApi';
+import { cartService } from '../services/cart.service';
 import { useAlert } from '../context/AlertContext';
 import CustomerNavbar from './common/CustomerNavbar';
 import { getUploadUrl } from '../config/env';
@@ -24,12 +24,12 @@ const ShoppingCart = () => {
   const fetchCart = async () => {
     try {
       setLoading(true);
-      const response = await cart.get();
-      setCartItems(response.data.cart_items);
+      const data = await cartService.getCart();
+      setCartItems(data.cart_items || []);
       setCartSummary({
-        total: response.data.total,
-        item_count: response.data.item_count,
-        requires_prescription: response.data.requires_prescription
+        total: data.total || 0,
+        item_count: data.item_count || 0,
+        requires_prescription: Boolean(data.requires_prescription)
       });
       window.dispatchEvent(new Event('cartUpdated'));
     } catch (error) {
@@ -44,10 +44,10 @@ const ShoppingCart = () => {
     
     try {
       setUpdating(true);
-      await cart.update(cartItemId, { quantity: newQuantity });
+      await cartService.updateQuantity(cartItemId, newQuantity);
       fetchCart();
     } catch (error) {
-      showAlert({ type: 'error', message: error.response?.data?.message || 'Failed to update quantity', title: 'Error' });
+      showAlert({ type: 'error', message: error.response?.data?.message || error.message || 'Failed to update quantity', title: 'Error' });
     } finally {
       setUpdating(false);
     }
@@ -59,7 +59,7 @@ const ShoppingCart = () => {
     
     try {
       setUpdating(true);
-      await cart.remove(cartItemId);
+      await cartService.removeItem(cartItemId);
       showAlert({ type: 'success', message: 'Item removed from cart' });
       fetchCart();
     } catch (error) {
@@ -75,7 +75,7 @@ const ShoppingCart = () => {
     
     try {
       setUpdating(true);
-      await cart.clear();
+      await cartService.clearCart();
       showAlert({ type: 'success', message: 'Cart cleared' });
       fetchCart();
     } catch (error) {

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { products, cart } from '../services/customerApi';
+import { shopService } from '../services/shop.service';
+import { cartService } from '../services/cart.service';
+import { useCustomerStore } from '../stores/customerStore';
 import { useAlert } from '../context/AlertContext';
 import CustomerNavbar from './common/CustomerNavbar';
 import { getUploadUrl } from '../config/env';
@@ -26,8 +28,8 @@ const ProductDetails = () => {
 
   const fetchProductDetails = async () => {
     try {
-      const response = await products.getById(id);
-      setProduct(response.data);
+      const data = await shopService.getProduct(id);
+      setProduct(data);
       setLoading(false);
     } catch (error) {
       console.error('Error fetching product:', error);
@@ -37,7 +39,7 @@ const ProductDetails = () => {
   };
 
   const handleAddToCart = async () => {
-    const token = localStorage.getItem('customerToken');
+    const token = useCustomerStore.getState().token;
     
     if (!token) {
       showAlert({ type: 'warning', message: 'Please login to add items to cart' });
@@ -52,7 +54,7 @@ const ProductDetails = () => {
 
     setIsAdding(true);
     try {
-      await cart.add({
+      await cartService.addToCart({
         medicine_id: product.medicine_id,
         quantity: quantity
       });
