@@ -55,7 +55,7 @@ def scan_files(search_dir, pattern_str, file_exts=None, exclude_substrings=None,
     return matches
 
 print("==================================================================")
-print("Medi-Flow Systems: Full Stabilization & Verification Run (Phase 6)")
+print("Medi-Flow Systems: Full Stabilization & Verification Run (Phase 7 - Release checklist and handover)")
 print("==================================================================")
 
 # 1. Fresh DB
@@ -177,7 +177,7 @@ table_body = "\n".join(f"| {c[0]} | {c[1]} | **{c[2]}** | {c[3]} |" for c in cla
 add_report_section("8. Claim-by-Claim Proof Table", 0, table_header + table_body)
 
 # Write full VERIFICATION_REPORT.md
-report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 6)
+report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 7 - Release checklist and handover)
 
 Generated automatically on: {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}
 
