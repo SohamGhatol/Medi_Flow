@@ -41,6 +41,9 @@ class BaseConfig:
     CHATBOT_ARTIFACT_DIR = os.getenv("CHATBOT_ARTIFACT_DIR", "chatbot/artifacts")
 
 
+    PAYMENT_PROVIDER = os.getenv("PAYMENT_PROVIDER", "cod")
+
+
 class DevelopmentConfig(BaseConfig):
     DEBUG = True
     SQLALCHEMY_DATABASE_URI = os.getenv(
@@ -61,6 +64,9 @@ class ProductionConfig(BaseConfig):
     CUSTOMER_JWT_SECRET_KEY = _required("CUSTOMER_JWT_SECRET_KEY")
     JWT_SECRET_KEY = _required("STAFF_JWT_SECRET_KEY")  # legacy alias
     OCR_ALLOW_MOCK = False  # never silently fake OCR in production
+
+    if os.getenv("FLASK_ENV") == "production" and os.getenv("PAYMENT_PROVIDER") == "simulated":
+        raise RuntimeError("Simulated payments are not allowed in production")
 
 
 class TestingConfig(DevelopmentConfig):
