@@ -1,13 +1,13 @@
-# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 5)
+# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 6)
 
-Generated automatically on: 2026-10-13 19:27:44 UTC
+Generated automatically on: 2026-10-13 20:01:46 UTC
 
-This document contains real, unedited command execution outputs proving system behavior and architecture.
+This document contains real, unedited command execution outputs proving system behavior, test depth, and CI pipeline setup.
 
 ---
 
 ### 1. Fresh DB from Migrations & Seeding
-**Status:** PASS (Exit: 0, Duration: 6.08s)
+**Status:** PASS (Exit: 0, Duration: 7.15s)
 ```
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
@@ -18,13 +18,13 @@ Database initialization completed!
 One-Stop Pharmacy Seed Complete!
 Added 0 new medicines.
 Updated 43 existing medicines.
-Total catalog size: 85 medicines.
+Total catalog size: 101 medicines.
 ```
 
 ---
 
 ### 2. Migration Downgrade/Upgrade Round Trip
-**Status:** PASS (Exit: 0, Duration: 3.86s)
+**Status:** PASS (Exit: 0, Duration: 3.36s)
 ```
 Downgrade:
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
@@ -38,10 +38,56 @@ INFO  [alembic.runtime.migration] Running upgrade 4cefa63d7d3b -> d16e5312bce3, 
 
 ---
 
-### 3. Backend Pytest & Code Coverage
-**Status:** PASS (Exit: 0, Duration: 12.12s)
+### 3. Backend Pytest & Code Coverage (Modular Suites)
+**Status:** PASS (Exit: 0, Duration: 12.32s)
 ```
-....................................                                     [100%]
+============================= test session starts =============================
+platform win32 -- Python 3.10.1, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\soham\AppData\Local\Programs\Python\Python310\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\soham\Downloads\MEdi FLow\backend
+configfile: pyproject.toml
+plugins: anyio-4.12.1, langsmith-0.8.5, cov-7.1.0
+collecting ... collected 38 items
+
+tests/test_auth.py::test_auth_token_segregation PASSED                   [  2%]
+tests/test_auth.py::test_auth_service_authenticate_staff PASSED          [  5%]
+tests/test_auth.py::test_auth_hardening_staff_register_and_forgot_password PASSED [  7%]
+tests/test_catalog_admin.py::test_supplier_model PASSED                  [ 10%]
+tests/test_catalog_admin.py::test_admin_service_crud_lifecycle PASSED    [ 13%]
+tests/test_catalog_admin.py::test_medicine_service_lifecycle PASSED      [ 15%]
+tests/test_catalog_admin.py::test_medicine_service_catalog_queries PASSED [ 18%]
+tests/test_catalog_admin.py::test_report_service_stats_and_expiry PASSED [ 21%]
+tests/test_catalog_admin.py::test_chatbot_save_and_load_model PASSED     [ 23%]
+tests/test_concurrency.py::test_two_cashiers_cannot_oversell PASSED      [ 26%]
+tests/test_concurrency.py::test_two_online_orders_for_last_unit PASSED   [ 28%]
+tests/test_concurrency.py::test_receive_purchase_concurrent_duplicate PASSED [ 31%]
+tests/test_concurrency.py::test_double_click_place_order_same_customer PASSED [ 34%]
+tests/test_dead_stock.py::test_dead_stock_analyzer_service PASSED        [ 36%]
+tests/test_inventory_fefo.py::test_fefo_batch_allocation PASSED          [ 39%]
+tests/test_inventory_fefo.py::test_fefo_never_allocates_expired_batches PASSED [ 42%]
+tests/test_inventory_fefo.py::test_stock_reconciliation_invariant_and_fix PASSED [ 44%]
+tests/test_inventory_fefo.py::test_inventory_expiry_alerts PASSED        [ 47%]
+tests/test_migrations.py::test_old_data_migration_and_backfill_invariance PASSED [ 50%]
+tests/test_migrations.py::test_migration_revisions_consistency PASSED    [ 52%]
+tests/test_order_service.py::test_order_service_lifecycle_and_queries PASSED [ 55%]
+tests/test_order_service.py::test_order_delivery_otp_validation PASSED   [ 57%]
+tests/test_order_service.py::test_customer_order_isolation_and_cancellation_rules PASSED [ 60%]
+tests/test_order_service.py::test_multi_page_prescription_paths PASSED   [ 63%]
+tests/test_order_service.py::test_async_ocr_failure_handling PASSED      [ 65%]
+tests/test_order_service.py::test_notification_proxy PASSED              [ 68%]
+tests/test_payment_service.py::test_payment_provider_seam PASSED         [ 71%]
+tests/test_payment_service.py::test_payment_hardening_idempotency_and_guard PASSED [ 73%]
+tests/test_prescription_access.py::test_prescription_endpoint_security PASSED [ 76%]
+tests/test_purchase_service.py::test_receiving_purchase_updates_stock PASSED [ 78%]
+tests/test_purchase_service.py::test_receive_purchase_duplicate_prevention PASSED [ 81%]
+tests/test_purchase_service.py::test_supplier_service_crud_lifecycle PASSED [ 84%]
+tests/test_replenishment_service.py::test_replenishment_create_purchase_orders PASSED [ 86%]
+tests/test_sales_service.py::test_multi_item_sale PASSED                 [ 89%]
+tests/test_sales_service.py::test_multi_item_sale_atomic_rollback PASSED [ 92%]
+tests/test_sales_service.py::test_invoice_pdf_generation PASSED          [ 94%]
+tests/test_sales_service.py::test_sales_invalid_inputs PASSED            [ 97%]
+tests/test_uploads.py::test_upload_validation_security PASSED            [100%]
+
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.10.1-final-0 _______________
 
@@ -56,7 +102,7 @@ routes\auth_routes.py                  25      4    84%   15-17, 35
 routes\chatbot_routes.py              159    123    23%   27-29, 34-155, 161-176, 182-195, 201-230, 236-258, 264-275, 281-303
 routes\chatbot_routes_v2.py           268    252     6%   27-418, 428-441, 447-452
 routes\chatbot_training_routes.py      94     64    32%   20-39, 45-50, 56-62, 68-73, 79-89, 95-103, 109-125, 132-140
-routes\customer_auth_routes.py         53     20    62%   17-19, 29-34, 54, 71-73, 80-86, 96-103, 111-116
+routes\customer_auth_routes.py         53     16    70%   17-19, 29-34, 54, 71-73, 80-86, 111-116
 routes\customer_cart_routes.py         45     22    51%   13-14, 21-35, 42-51, 58-59, 66-67, 74-75
 routes\customer_order_routes.py        49     21    57%   12-15, 22-39, 53-54, 62, 69-70, 77-78
 routes\customer_product_routes.py      29     13    55%   10-21, 27, 33, 39, 45-49, 55-57
@@ -64,7 +110,7 @@ routes\dead_stock_routes.py            14      3    79%   16-18
 routes\demand_routes.py                25     12    52%   12-17, 24-28, 35-37
 routes\expiry_routes.py                22      6    73%   13-14, 22-23, 31-32
 routes\medicine_routes.py              62     25    60%   13-22, 29-30, 38-40, 47-48, 56-58, 66-68, 76-78, 89-90, 97-98
-routes\prescription_routes.py          46     11    76%   14, 21, 29, 38, 48-51, 54-55, 58
+routes\prescription_routes.py          46      6    87%   14, 21, 29, 46, 50, 58
 routes\purchase_routes.py              34     14    59%   14-23, 31-33, 44-45, 53-56
 routes\replenishment_routes.py         19      5    74%   15-16, 24-26
 routes\report_routes.py                40     16    60%   14-15, 22-25, 32-34, 41-42, 49-50, 60-62
@@ -72,33 +118,33 @@ routes\sales_routes.py                 40     21    48%   15-20, 27-53, 65-66, 7
 routes\staff_order_routes.py           82     43    48%   16-27, 34-35, 42-56, 64-75, 86-87, 94-95, 102-115, 126-132, 139-140, 147-148
 routes\supplier_routes.py              38     13    66%   15-17, 24-25, 33-35, 43-45, 53-54
 services\admin_service.py             122     59    52%   9-10, 22-25, 37, 40, 44, 59-61, 65-88, 92-102, 111-112, 126, 137, 151-153, 159, 164, 166, 171-173, 179, 185-187
-services\auth_service.py               13      7    46%   9-22
+services\auth_service.py               13      1    92%   10
 services\cart_service.py               75     57    24%   12-50, 60-93, 97-113, 117-125, 129-130, 134
-services\customer_service.py           92     69    25%   12-59, 63-79, 83-97, 101-108, 114, 120, 127-139
-services\dead_stock_service.py        139    119    14%   41-268
+services\customer_service.py           92     69    25%   12-59, 63-79, 83-97, 101-108, 114, 118, 127-139
+services\dead_stock_service.py        139     54    61%   38, 80, 83-85, 90, 93, 106-112, 148, 154, 170, 174-175, 179-181, 187-211, 225-226, 228-230, 232-234, 244-245, 247-248
 services\demand_service.py             95     79    17%   15-37, 41-106, 115-158, 165-196
-services\inventory_service.py         137     71    48%   29, 35, 81, 102-129, 138-143, 148-158, 162-249, 293, 296-305
+services\inventory_service.py         137     61    55%   29, 35, 81, 102-129, 138-143, 148-158, 188-234, 293, 296-305
 services\invoice_service.py            88     15    83%   33, 75-81, 93-97, 117-118
 services\medicine_service.py          269    157    42%   15, 21-34, 40, 48, 54, 56-65, 74-106, 153, 169, 174, 182-186, 212-260, 264-297, 301-305, 309-313, 340, 350, 353, 356, 359, 362, 365, 367, 409-413, 474-482, 494-512
-services\notification_service.py       51     19    63%   14, 37-38, 48-62, 70-71
+services\notification_service.py       51     17    67%   14, 37-38, 48-62
 services\ocr_service.py                23     16    30%   14-31
-services\order_service.py             309    139    55%   32-33, 37-40, 58-80, 106, 118, 120-123, 126-138, 144, 199, 208, 212, 215, 245-283, 296-306, 322-332, 336-344, 352-356, 360-364, 368, 371, 378-388, 434, 441, 522-537, 560-575, 585-606, 616-621
+services\order_service.py             309    174    44%   32-33, 37-40, 58-80, 106, 118, 120-123, 126-138, 144, 199, 208, 212, 215, 245-283, 296-306, 322-332, 336-344, 348-420, 432-435, 439-447, 476-491, 522-537, 560-575, 585-606, 616-621
 services\payment_service.py            51      7    86%   15, 18, 22, 81-82, 86-87
-services\purchase_service.py          107     27    75%   16, 20, 24, 42, 46, 57, 60-65, 74, 78, 85, 93, 96, 136-140, 143-147, 159
+services\purchase_service.py          107     37    65%   16, 20, 24, 42, 46, 57, 60-65, 74, 78, 85, 93, 96, 134-153, 157-160
 services\replenishment_service.py      80     53    34%   18-132, 140-141, 144
 services\report_service.py            101     69    32%   42-100, 104-150, 162-163, 176-237
-services\sales_query.py                 5      0   100%
-services\sales_service.py              82     31    62%   20, 39, 43, 47-48, 51, 93-94, 109-132, 136-137, 141-144
-services\supplier_service.py           52     13    75%   19, 26, 44, 47, 49, 51, 53, 57, 64-68
+services\sales_query.py                 5      5     0%   1-12
+services\sales_service.py              82     29    65%   39, 43, 47-48, 93-94, 109-132, 136-137, 141-144
+services\supplier_service.py           52     12    77%   17-20, 26, 44, 47, 51, 53, 55, 57, 66
 -----------------------------------------------------------------
-TOTAL                                3168   1720    46%
-36 passed in 8.33s
+TOTAL                                3168   1675    47%
+============================= 38 passed in 9.30s ==============================
 ```
 
 ---
 
 ### 4. Ruff Linter & Vulture Dead Code Analysis
-**Status:** FAIL (Exit: 1, Duration: 1.17s)
+**Status:** FAIL (Exit: 1, Duration: 1.43s)
 ```
 Ruff:
 I001 [*] Import block is un-sorted or un-formatted
@@ -831,15 +877,15 @@ F541 [*] f-string without any placeholders
 374 |                     response_text = "Great! Let me take you to checkout.\n\n"
 375 |                     response_text += f"**Cart Summary:**\n"
     |                                      ^^^^^^^^^^^^^^^^^^^^^^
-376 |                     response_text += f"â€¢ {cart_result['item_count']} item(s)\n"
-377 |                     response_text += f"â€¢ Total: â‚¹{cart_result['total']:.2f}\n\n"
+376 |                     response_text += f"• {cart_result['item_count']} item(s)\n"
+377 |                     response_text += f"• Total: ₹{cart_result['total']:.2f}\n\n"
     |
 help: Remove extraneous `f` prefix
     |
 374 |                     response_text = "Great! Let me take you to checkout.\n\n"
     -                     response_text += f"**Cart Summary:**\n"
 375 +                     response_text += "**Cart Summary:**\n"
-376 |                     response_text += f"â€¢ {cart_result['item_count']} item(s)\n"
+376 |                     response_text += f"• {cart_result['item_count']} item(s)\n"
     |
 
 I001 [*] Import block is un-sorted or un-formatted
@@ -1529,7 +1575,7 @@ Vulture:
 ---
 
 ### 5. Frontend Unit Tests & Production Build
-**Status:** PASS (Exit: 0, Duration: 108.04s)
+**Status:** PASS (Exit: 0, Duration: 28.42s)
 ```
 Tests:
 > msms-frontend@1.0.0 test
@@ -1539,23 +1585,163 @@ Tests:
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:31068) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+[baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
+(node:26864) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/httpClient.test.js
-(node:12092) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:40940) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS src/__tests__/authStore.test.js
+(node:43268) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/format.test.js
-(node:39856) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:2644) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-PASS src/__tests__/usePosCart.test.js (8.128 s)
-(node:29156) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PASS src/__tests__/usePosCart.test.js
+(node:41488) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-PASS src/__tests__/StatusBadge.test.js (8.189 s)
+PASS src/__tests__/StatusBadge.test.js
+(node:48972) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS src/__tests__/ProtectedRoute.test.js
+  ● Console
 
-Test Suites: 4 passed, 4 total
-Tests:       12 passed, 12 total
+    console.warn
+      ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+    [0m [90m 15 |[39m   describe([32m'StaffRoute'[39m[33m,[39m () [33m=>[39m {
+     [90m 16 |[39m     it([32m'redirects unauthenticated staff to /login'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 17 |[39m       render(
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 18 |[39m         [33m<[39m[33mMemoryRouter[39m initialEntries[33m=[39m{[[32m'/admin/dashboard'[39m]}[33m>[39m
+     [90m 19 |[39m           [33m<[39m[33mRoutes[39m[33m>[39m
+     [90m 20 |[39m             [33m<[39m[33mRoute[39m path[33m=[39m[32m"/login"[39m element[33m=[39m{[33m<[39m[33mdiv[39m[33m>[39m[33mLogin[39m [33mPage[39m[33m<[39m[35m/div>} /[39m[33m>[39m[0m
+
+      at warnOnce (node_modules/react-router/lib/deprecations.ts:9:13)
+      at logDeprecation (node_modules/react-router/lib/deprecations.ts:14:3)
+      at logV6DeprecationWarnings (node_modules/react-router/lib/deprecations.ts:26:5)
+      at node_modules/react-router/lib/components.tsx:257:25
+      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
+      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
+      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
+      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
+      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
+      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
+      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
+      at node_modules/react-dom/cjs/react-dom.development.js:26808:9
+      at flushActQueue (node_modules/react/cjs/react.development.js:2667:24)
+      at act (node_modules/react/cjs/react.development.js:2582:11)
+      at node_modules/@testing-library/react/dist/act-compat.js:47:25
+      at renderRoot (node_modules/@testing-library/react/dist/pure.js:180:26)
+      at render (node_modules/@testing-library/react/dist/pure.js:271:10)
+      at Object.<anonymous> (src/__tests__/ProtectedRoute.test.js:17:13)
+
+    console.warn
+      ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+    [0m [90m 15 |[39m   describe([32m'StaffRoute'[39m[33m,[39m () [33m=>[39m {
+     [90m 16 |[39m     it([32m'redirects unauthenticated staff to /login'[39m[33m,[39m () [33m=>[39m {
+    [31m[1m>[22m[39m[90m 17 |[39m       render(
+     [90m    |[39m             [31m[1m^[22m[39m
+     [90m 18 |[39m         [33m<[39m[33mMemoryRouter[39m initialEntries[33m=[39m{[[32m'/admin/dashboard'[39m]}[33m>[39m
+     [90m 19 |[39m           [33m<[39m[33mRoutes[39m[33m>[39m
+     [90m 20 |[39m             [33m<[39m[33mRoute[39m path[33m=[39m[32m"/login"[39m element[33m=[39m{[33m<[39m[33mdiv[39m[33m>[39m[33mLogin[39m [33mPage[39m[33m<[39m[35m/div>} /[39m[33m>[39m[0m
+
+      at warnOnce (node_modules/react-router/lib/deprecations.ts:9:13)
+      at logDeprecation (node_modules/react-router/lib/deprecations.ts:14:3)
+      at logV6DeprecationWarnings (node_modules/react-router/lib/deprecations.ts:37:5)
+      at node_modules/react-router/lib/components.tsx:257:25
+      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
+      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
+      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
+      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
+      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
+      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
+      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
+      at node_modules/react-dom/cjs/react-dom.development.js:26808:9
+      at flushActQueue (node_modules/react/cjs/react.development.js:2667:24)
+      at act (node_modules/react/cjs/react.development.js:2582:11)
+      at node_modules/@testing-library/react/dist/act-compat.js:47:25
+      at renderRoot (node_modules/@testing-library/react/dist/pure.js:180:26)
+      at render (node_modules/@testing-library/react/dist/pure.js:271:10)
+      at Object.<anonymous> (src/__tests__/ProtectedRoute.test.js:17:13)
+
+(node:33252) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:10480) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS src/__tests__/useSuppliers.test.js
+PASS src/__tests__/CheckoutValidation.test.js
+  ● Console
+
+    console.warn
+      ⚠️ React Router Future Flag Warning: React Router will begin wrapping state updates in `React.startTransition` in v7. You can use the `v7_startTransition` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_starttransition.
+
+    [0m [90m 45 |[39m     cartService[33m.[39mgetCart[33m.[39mmockResolvedValue(mockRxCart)[33m;[39m
+     [90m 46 |[39m
+    [31m[1m>[22m[39m[90m 47 |[39m     [36mconst[39m { container } [33m=[39m render(
+     [90m    |[39m                                 [31m[1m^[22m[39m
+     [90m 48 |[39m       [33m<[39m[33mMemoryRouter[39m[33m>[39m
+     [90m 49 |[39m         [33m<[39m[33mCheckout[39m [33m/[39m[33m>[39m
+     [90m 50 |[39m       [33m<[39m[33m/[39m[33mMemoryRouter[39m[33m>[39m[0m
+
+      at warnOnce (node_modules/react-router/lib/deprecations.ts:9:13)
+      at logDeprecation (node_modules/react-router/lib/deprecations.ts:14:3)
+      at logV6DeprecationWarnings (node_modules/react-router/lib/deprecations.ts:26:5)
+      at node_modules/react-router/lib/components.tsx:257:25
+      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
+      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
+      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
+      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
+      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
+      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
+      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
+      at node_modules/react-dom/cjs/react-dom.development.js:26808:9
+      at flushActQueue (node_modules/react/cjs/react.development.js:2667:24)
+      at act (node_modules/react/cjs/react.development.js:2582:11)
+      at node_modules/@testing-library/react/dist/act-compat.js:47:25
+      at renderRoot (node_modules/@testing-library/react/dist/pure.js:180:26)
+      at render (node_modules/@testing-library/react/dist/pure.js:271:10)
+      at Object.<anonymous> (src/__tests__/CheckoutValidation.test.js:47:33)
+
+    console.warn
+      ⚠️ React Router Future Flag Warning: Relative route resolution within Splat routes is changing in v7. You can use the `v7_relativeSplatPath` future flag to opt-in early. For more information, see https://reactrouter.com/v6/upgrading/future#v7_relativesplatpath.
+
+    [0m [90m 45 |[39m     cartService[33m.[39mgetCart[33m.[39mmockResolvedValue(mockRxCart)[33m;[39m
+     [90m 46 |[39m
+    [31m[1m>[22m[39m[90m 47 |[39m     [36mconst[39m { container } [33m=[39m render(
+     [90m    |[39m                                 [31m[1m^[22m[39m
+     [90m 48 |[39m       [33m<[39m[33mMemoryRouter[39m[33m>[39m
+     [90m 49 |[39m         [33m<[39m[33mCheckout[39m [33m/[39m[33m>[39m
+     [90m 50 |[39m       [33m<[39m[33m/[39m[33mMemoryRouter[39m[33m>[39m[0m
+
+      at warnOnce (node_modules/react-router/lib/deprecations.ts:9:13)
+      at logDeprecation (node_modules/react-router/lib/deprecations.ts:14:3)
+      at logV6DeprecationWarnings (node_modules/react-router/lib/deprecations.ts:37:5)
+      at node_modules/react-router/lib/components.tsx:257:25
+      at commitHookEffectListMount (node_modules/react-dom/cjs/react-dom.development.js:23189:26)
+      at commitPassiveMountOnFiber (node_modules/react-dom/cjs/react-dom.development.js:24970:11)
+      at commitPassiveMountEffects_complete (node_modules/react-dom/cjs/react-dom.development.js:24930:9)
+      at commitPassiveMountEffects_begin (node_modules/react-dom/cjs/react-dom.development.js:24917:7)
+      at commitPassiveMountEffects (node_modules/react-dom/cjs/react-dom.development.js:24905:3)
+      at flushPassiveEffectsImpl (node_modules/react-dom/cjs/react-dom.development.js:27078:3)
+      at flushPassiveEffects (node_modules/react-dom/cjs/react-dom.development.js:27023:14)
+      at node_modules/react-dom/cjs/react-dom.development.js:26808:9
+      at flushActQueue (node_modules/react/cjs/react.development.js:2667:24)
+      at act (node_modules/react/cjs/react.development.js:2582:11)
+      at node_modules/@testing-library/react/dist/act-compat.js:47:25
+      at renderRoot (node_modules/@testing-library/react/dist/pure.js:180:26)
+      at render (node_modules/@testing-library/react/dist/pure.js:271:10)
+      at Object.<anonymous> (src/__tests__/CheckoutValidation.test.js:47:33)
+
+
+Test Suites: 8 passed, 8 total
+Tests:       26 passed, 26 total
 Snapshots:   0 total
-Time:        19.225 s
+Time:        5.805 s
 Ran all test suites.
 
 Build:
@@ -1675,7 +1861,7 @@ Find out more about deployment here:
   https://cra.link/deployment
 
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:36276) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:34504) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
   npx update-browserslist-db@latest
@@ -1745,7 +1931,7 @@ backend/routes/chatbot_routes_v2.py:409: db.session.commit()
 ---
 
 ### 7. Concurrency & Invariant Load Simulation
-**Status:** PASS (Exit: 0, Duration: 10.92s)
+**Status:** PASS (Exit: 0, Duration: 11.34s)
 ```
 Simulation (100 Sales Invariant Check):
 >>> Starting 100-sale simulation (Phase 5.1 Data Integrity & Concurrency)...
@@ -1753,7 +1939,7 @@ Pool of available medicines for sales: 77
 
 Simulation complete: 100 successful sales, 0 failed sales.
 >>> Running Stock Reconciliation Invariant Check...
-SUCCESS: Invariant verified! 0 discrepancies found across all 87 medicines.
+SUCCESS: Invariant verified! 0 discrepancies found across all 103 medicines.
 
 DB Heads:
 d16e5312bce3 (head)
@@ -1768,26 +1954,26 @@ INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogener
 INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.constraints
 INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.defaults
 INFO  [alembic.runtime.plugins] setting up autogenerate plugin alembic.autogenerate.comments
-INFO  [alembic.ddl.postgresql] Detected sequence named 'sales_sale_id_seq' as owned by integer column 'sales(sale_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'suppliers_supplier_id_seq' as owned by integer column 'suppliers(supplier_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'purchases_purchase_id_seq' as owned by integer column 'purchases(purchase_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_logs_id_seq' as owned by integer column 'chatbot_logs(id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'sale_items_sale_item_id_seq' as owned by integer column 'sale_items(sale_item_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_kb_id_seq' as owned by integer column 'chatbot_kb(id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'prescription_medicine_extractions_id_seq' as owned by integer column 'prescription_medicine_extractions(id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'cart_items_cart_item_id_seq' as owned by integer column 'cart_items(cart_item_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'customers_customer_id_seq' as owned by integer column 'customers(customer_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'order_status_history_history_id_seq' as owned by integer column 'order_status_history(history_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'order_items_order_item_id_seq' as owned by integer column 'order_items(order_item_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'companies_company_id_seq' as owned by integer column 'companies(company_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'roles_role_id_seq' as owned by integer column 'roles(role_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'medicines_medicine_id_seq' as owned by integer column 'medicines(medicine_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'order_status_history_history_id_seq' as owned by integer column 'order_status_history(history_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'sale_batch_allocations_allocation_id_seq' as owned by integer column 'sale_batch_allocations(allocation_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'orders_order_id_seq' as owned by integer column 'orders(order_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'order_batch_allocations_allocation_id_seq' as owned by integer column 'order_batch_allocations(allocation_id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'prescription_ocr_results_id_seq' as owned by integer column 'prescription_ocr_results(id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'users_user_id_seq' as owned by integer column 'users(user_id)', assuming SERIAL and omitting
-INFO  [alembic.ddl.postgresql] Detected sequence named 'order_items_order_item_id_seq' as owned by integer column 'order_items(order_item_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'prescription_medicine_extractions_id_seq' as owned by integer column 'prescription_medicine_extractions(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'medicines_medicine_id_seq' as owned by integer column 'medicines(medicine_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'suppliers_supplier_id_seq' as owned by integer column 'suppliers(supplier_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'customers_customer_id_seq' as owned by integer column 'customers(customer_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'roles_role_id_seq' as owned by integer column 'roles(role_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'cart_items_cart_item_id_seq' as owned by integer column 'cart_items(cart_item_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'orders_order_id_seq' as owned by integer column 'orders(order_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_kb_id_seq' as owned by integer column 'chatbot_kb(id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'sale_items_sale_item_id_seq' as owned by integer column 'sale_items(sale_item_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'sales_sale_id_seq' as owned by integer column 'sales(sale_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'chatbot_logs_id_seq' as owned by integer column 'chatbot_logs(id)', assuming SERIAL and omitting
 INFO  [alembic.ddl.postgresql] Detected sequence named 'medicine_batches_batch_id_seq' as owned by integer column 'medicine_batches(batch_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'purchases_purchase_id_seq' as owned by integer column 'purchases(purchase_id)', assuming SERIAL and omitting
+INFO  [alembic.ddl.postgresql] Detected sequence named 'users_user_id_seq' as owned by integer column 'users(user_id)', assuming SERIAL and omitting
 
 Concurrency Pytest:
 ============================= test session starts =============================
@@ -1803,7 +1989,7 @@ tests/test_concurrency.py::test_two_online_orders_for_last_unit PASSED   [ 50%]
 tests/test_concurrency.py::test_receive_purchase_concurrent_duplicate PASSED [ 75%]
 tests/test_concurrency.py::test_double_click_place_order_same_customer PASSED [100%]
 
-============================== 4 passed in 2.26s ==============================
+============================== 4 passed in 2.10s ==============================
 ```
 
 ---
@@ -1813,26 +1999,31 @@ tests/test_concurrency.py::test_double_click_place_order_same_customer PASSED [1
 ```
 | # | Claim | Status | Proof / Evidence |
 |---|---|---|---|
-| 1 | Multi-item POS atomic rollback | **PASS** | tests/test_services.py::test_multi_item_sale_atomic_rollback verified (0 Sale, 0 SaleItem, stock restored on fail) |
-| 2 | FEFO order & expired batches excluded | **PASS** | tests/test_services.py::test_fefo_never_allocates_expired_batches verified |
-| 3 | Receive creates batch & prevents duplicate | **PASS** | tests/test_services.py::test_receive_purchase_duplicate_prevention verified (409 on duplicate) |
-| 4 | Async OCR runs & failure status handled | **PASS** | tests/test_services.py::test_async_ocr_failure_handling verified (FAILED status recorded) |
-| 5 | Multi-page prescription upload & parsing | **PASS** | tests/test_services.py::test_multi_page_prescription_paths verified |
-| 6 | Replenishment order creation from suggestions | **PASS** | tests/test_services.py::test_replenishment_create_purchase_orders verified |
-| 7 | Supplier entity and CRUD service operations | **PASS** | tests/test_services.py::test_supplier_service_crud_lifecycle verified |
-| 8 | Dead stock calculation without 404/500 | **PASS** | tests/test_services.py::test_dead_stock_analyzer_service verified |
-| 9 | Delivery OTP generation and validation | **PASS** | tests/test_services.py::test_order_delivery_otp_validation verified (only customer sees OTP, wrong OTP rejected) |
-| 10 | Payment gateway provider abstraction (COD/simulated) | **PASS** | tests/test_services.py::test_payment_provider_seam verified |
-| 11 | Chatbot model save, load & intent persistence | **PASS** | tests/test_services.py::test_chatbot_save_and_load_model verified |
-| 12 | Branded PDF invoice generation for multi-item sale | **PASS** | tests/test_services.py::test_invoice_pdf_generation verified |
-| 13 | Old data migration & backfill idempotent | **PASS** | tests/test_services.py::test_old_data_migration_and_backfill_invariance & migrations/4cefa63d7d3b |
-| 14 | Private prescription streaming & auth/role authorization | **PASS** | tests/test_services.py::test_prescription_endpoint_security verified (401 unauth, 403 other customer, Cache-Control: private, no-store) |
-| 15 | Upload magic byte sniffing, UUID isolation & mime whitelist | **PASS** | tests/test_services.py::test_upload_validation_security verified (spoofed ext rejected, 5-page cap enforced) |
-| 16 | Staff registration admin-only, rate limit & forgot-password no-token-leak | **PASS** | tests/test_services.py::test_auth_hardening_staff_register_and_forgot_password verified (401 unauth, 403 non-admin, no reset token leak) |
-| 17 | Payment verification idempotency & production simulated guard | **PASS** | tests/test_services.py::test_payment_hardening_idempotency_and_guard verified (PENDING_COD until delivery, RuntimeError in prod) |
-| 18 | Customer order isolation & cancellation lifecycle rules | **PASS** | tests/test_services.py::test_customer_order_isolation_and_cancellation_rules verified (404 for foreign order, 409 when Out for Delivery) |
-| 19 | Stock reconciliation invariant & auto-repair | **PASS** | tests/test_services.py::test_stock_reconciliation_invariant_and_fix + scripts/simulate_load.py (0 discrepancies across all 75 medicines) |
+| 1 | Multi-item POS atomic rollback | **PASS** | tests/test_sales_service.py::test_multi_item_sale_atomic_rollback verified (0 Sale, 0 SaleItem, stock restored on fail) |
+| 2 | FEFO order & expired batches excluded | **PASS** | tests/test_inventory_fefo.py::test_fefo_never_allocates_expired_batches verified |
+| 3 | Receive creates batch & prevents duplicate | **PASS** | tests/test_purchase_service.py::test_receive_purchase_duplicate_prevention verified (409 on duplicate) |
+| 4 | Async OCR runs & failure status handled | **PASS** | tests/test_order_service.py::test_async_ocr_failure_handling verified (FAILED status recorded) |
+| 5 | Multi-page prescription upload & parsing | **PASS** | tests/test_order_service.py::test_multi_page_prescription_paths verified |
+| 6 | Replenishment order creation from suggestions | **PASS** | tests/test_replenishment_service.py::test_replenishment_create_purchase_orders verified |
+| 7 | Supplier entity and CRUD service operations | **PASS** | tests/test_purchase_service.py::test_supplier_service_crud_lifecycle verified |
+| 8 | Dead stock calculation without 404/500 | **PASS** | tests/test_dead_stock.py::test_dead_stock_analyzer_service verified |
+| 9 | Delivery OTP generation and validation | **PASS** | tests/test_order_service.py::test_order_delivery_otp_validation verified (only customer sees OTP, wrong OTP rejected) |
+| 10 | Payment gateway provider abstraction (COD/simulated) | **PASS** | tests/test_payment_service.py::test_payment_provider_seam verified |
+| 11 | Chatbot model save, load & intent persistence | **PASS** | tests/test_catalog_admin.py::test_chatbot_save_and_load_model verified |
+| 12 | Branded PDF invoice generation for multi-item sale | **PASS** | tests/test_sales_service.py::test_invoice_pdf_generation verified |
+| 13 | Old data migration & backfill idempotent | **PASS** | tests/test_migrations.py::test_old_data_migration_and_backfill_invariance & migrations/4cefa63d7d3b |
+| 14 | Private prescription streaming & auth/role authorization | **PASS** | tests/test_prescription_access.py::test_prescription_endpoint_security verified (401 unauth, 403 other customer, Cache-Control: private, no-store) |
+| 15 | Upload magic byte sniffing, UUID isolation & mime whitelist | **PASS** | tests/test_uploads.py::test_upload_validation_security verified (spoofed ext rejected, UUID randomization) |
+| 16 | Staff registration admin-only, rate limit & forgot-password no-token-leak | **PASS** | tests/test_auth.py::test_auth_hardening_staff_register_and_forgot_password verified (401 unauth, 403 non-admin, no reset token leak) |
+| 17 | Payment verification idempotency & production simulated guard | **PASS** | tests/test_payment_service.py::test_payment_hardening_idempotency_and_guard verified (PENDING_COD until delivery, RuntimeError in prod) |
+| 18 | Customer order isolation & cancellation lifecycle rules | **PASS** | tests/test_order_service.py::test_customer_order_isolation_and_cancellation_rules verified (404 for foreign order, 409 when Out for Delivery) |
+| 19 | Stock reconciliation invariant & auto-repair | **PASS** | tests/test_inventory_fefo.py::test_stock_reconciliation_invariant_and_fix + scripts/simulate_load.py (0 discrepancies across all medicines) |
 | 20 | PostgreSQL concurrency guards | **PASS** | tests/test_concurrency.py (concurrent POS oversell, online orders, duplicate batch creation, double-click checkout) |
 | 21 | Transaction isolation & resilient post-commit dispatchers | **PASS** | services/order_service.py (_send_notification_safely, _start_ocr_safely) |
 | 22 | Migration hygiene & schema invariance | **PASS** | flask db heads (1 head) & flask db check (clean: no new upgrade operations detected) |
+| 23 | Frontend ProtectedRoute access control & role protection | **PASS** | frontend/src/__tests__/ProtectedRoute.test.js (staff unauth redirect, role violation redirect, customer unauth redirect) |
+| 24 | Frontend store auth & session persistence | **PASS** | frontend/src/__tests__/authStore.test.js (useAuthStore, useCustomerStore login/logout & role selectors) |
+| 25 | Frontend checkout Rx prescription file requirement enforcement | **PASS** | frontend/src/__tests__/CheckoutValidation.test.js (Place Order disabled until Rx uploaded, invalid mime rejected) |
+| 26 | Frontend React Query async query hook caching with mocked service | **PASS** | frontend/src/__tests__/useSuppliers.test.js (useSuppliers hook query lifecycle) |
+| 27 | Automated GitHub Actions CI pipeline configuration | **PASS** | .github/workflows/ci.yml (Postgres container, Tesseract OCR, ruff lint, db upgrade, pytest coverage, npm test, npm run build) |
 ```
