@@ -1,6 +1,8 @@
 from app import create_app
 from models import db
 from models.medicine import Medicine, Company
+from models.batch import MedicineBatch
+from services.inventory_service import InventoryService
 from datetime import datetime, timedelta
 
 def get_or_create_company(name, contact='', address=''):
@@ -110,6 +112,19 @@ def seed_catalog():
                 existing.dosage_form = item["form"]
                 existing.strength = item["strength"]
                 updated_count += 1
+
+                # Ensure active batch exists for existing medicine
+                active_b = MedicineBatch.query.filter_by(medicine_id=existing.medicine_id, status='ACTIVE').first()
+                if not active_b:
+                    bch = MedicineBatch(
+                        medicine_id=existing.medicine_id,
+                        batch_no=existing.batch_no or f"BCH{existing.medicine_id:04d}",
+                        mfg_date=existing.mfg_date or (datetime.now().date() - timedelta(days=60)),
+                        exp_date=existing.exp_date or (datetime.now().date() + timedelta(days=700)),
+                        quantity=existing.quantity,
+                        status='ACTIVE'
+                    )
+                    db.session.add(bch)
             else:
                 # Add new medicine
                 med = Medicine(
@@ -129,6 +144,17 @@ def seed_catalog():
                     strength=item["strength"]
                 )
                 db.session.add(med)
+                db.session.flush()
+
+                batch = MedicineBatch(
+                    medicine_id=med.medicine_id,
+                    batch_no=med.batch_no,
+                    mfg_date=med.mfg_date,
+                    exp_date=med.exp_date,
+                    quantity=med.quantity,
+                    status='ACTIVE'
+                )
+                db.session.add(batch)
                 added_count += 1
 
         # Also update the legacy 12 medicines to have categories if they don't
@@ -158,6 +184,11 @@ def seed_catalog():
                     leg.strength = data['str']
         
         db.session.commit()
+
+        # Reconcile and ensure active batch invariant holds across catalog
+        reconcile_res = InventoryService.reconcile_and_fix()
+        if reconcile_res.get('fixed_count', 0) > 0:
+            print(f"Reconciled and repaired {reconcile_res['fixed_count']} medicine stock invariants.")
         
         total = Medicine.query.count()
         print(f"One-Stop Pharmacy Seed Complete!")

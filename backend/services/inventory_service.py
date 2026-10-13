@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from errors import InsufficientStockError
 from models import db
@@ -253,20 +253,63 @@ class InventoryService:
 
     @classmethod
     def get_reconciliation(cls) -> dict:
-        medicines = Medicine.query.all()
+        """
+        Stock reconciliation invariant query (Phase 5.1):
+        medicines.quantity must equal the sum of ACTIVE batch quantities.
+        """
+        query = db.text("""
+            SELECT m.medicine_id, m.name, m.quantity AS cached, COALESCE(SUM(b.quantity), 0) AS batches
+            FROM medicines m
+            LEFT JOIN medicine_batches b ON b.medicine_id = m.medicine_id AND b.status = 'ACTIVE'
+            GROUP BY m.medicine_id, m.name, m.quantity
+            HAVING m.quantity <> COALESCE(SUM(b.quantity), 0)
+        """)
+        results = db.session.execute(query).fetchall()
         discrepancies = []
-        for medicine in medicines:
-            calc_stock = cls.get_available_stock(medicine.medicine_id)
-            if calc_stock != medicine.quantity:
-                discrepancies.append({
-                    'medicine_id': medicine.medicine_id,
-                    'medicine_name': medicine.name,
-                    'aggregate_quantity': medicine.quantity,
-                    'batch_quantity': calc_stock,
-                    'difference': medicine.quantity - calc_stock
-                })
+        for row in results:
+            discrepancies.append({
+                'medicine_id': row[0],
+                'medicine_name': row[1],
+                'aggregate_quantity': row[2],
+                'batch_quantity': int(row[3]),
+                'difference': row[2] - int(row[3])
+            })
         return {
             'status': 'OK' if not discrepancies else 'DISCREPANCIES_FOUND',
             'discrepancies': discrepancies
+        }
+
+    @classmethod
+    def reconcile_and_fix(cls) -> dict:
+        """
+        Repairs stock discrepancies by syncing aggregate quantity to active batches,
+        or creating active batches for medicines that have quantity but no batches.
+        """
+        reconciliation = cls.get_reconciliation()
+        fixed = []
+        for disc in reconciliation['discrepancies']:
+            med = Medicine.query.get(disc['medicine_id'])
+            if not med:
+                continue
+            active_batches = MedicineBatch.query.filter_by(medicine_id=med.medicine_id, status='ACTIVE').all()
+            if not active_batches:
+                new_batch = MedicineBatch(
+                    medicine_id=med.medicine_id,
+                    batch_no=med.batch_no or f"BCH-SYNC-{med.medicine_id}",
+                    mfg_date=med.mfg_date or (datetime.utcnow().date() - timedelta(days=30)),
+                    exp_date=med.exp_date or (datetime.utcnow().date() + timedelta(days=365)),
+                    quantity=med.quantity if med.quantity > 0 else 0,
+                    status='ACTIVE'
+                )
+                db.session.add(new_batch)
+                fixed.append({'medicine_id': med.medicine_id, 'action': 'created_active_batch', 'quantity': new_batch.quantity})
+            else:
+                batch_sum = sum(b.quantity for b in active_batches)
+                med.quantity = batch_sum
+                fixed.append({'medicine_id': med.medicine_id, 'action': 'synced_cached_quantity', 'new_quantity': batch_sum})
+        db.session.commit()
+        return {
+            'fixed_count': len(fixed),
+            'details': fixed
         }
 

@@ -1052,6 +1052,61 @@ def test_customer_order_isolation_and_cancellation_rules(client, app):
     assert order_a.status == OrderStatus.CANCELLED
 
 
+def test_stock_reconciliation_invariant_and_fix(client, app):
+    from datetime import datetime, timedelta
+    from services.inventory_service import InventoryService
+    from models.medicine import Medicine, Company
+    from models.batch import MedicineBatch
+
+    comp = Company(name="Recon Test Pharma", contact="recon@test.com")
+    db.session.add(comp)
+    db.session.commit()
+
+    now = datetime.utcnow().date()
+    # 1. Create medicine with mismatched cached quantity
+    med = Medicine(
+        name="Invariant Test Drug",
+        company_id=comp.company_id,
+        batch_no="INV001",
+        mfg_date=now - timedelta(days=30),
+        exp_date=now + timedelta(days=365),
+        quantity=50, # Cached 50
+        price=10.0
+    )
+    db.session.add(med)
+    db.session.commit()
+
+    # Create batch with 30 (mismatch: 50 != 30)
+    batch = MedicineBatch(
+        medicine_id=med.medicine_id,
+        batch_no="INV001",
+        mfg_date=now - timedelta(days=30),
+        exp_date=now + timedelta(days=365),
+        quantity=30,
+        status="ACTIVE"
+    )
+    db.session.add(batch)
+    db.session.commit()
+
+    # Check reconciliation detects discrepancy
+    recon = InventoryService.get_reconciliation()
+    assert recon['status'] == 'DISCREPANCIES_FOUND'
+    item = next(d for d in recon['discrepancies'] if d['medicine_id'] == med.medicine_id)
+    assert item['aggregate_quantity'] == 50
+    assert item['batch_quantity'] == 30
+    assert item['difference'] == 20
+
+    # Run repair
+    repair = InventoryService.reconcile_and_fix()
+    assert repair['fixed_count'] >= 1
+
+    # Verify reconciliation is now clean
+    recon_after = InventoryService.get_reconciliation()
+    med_after = db.session.get(Medicine, med.medicine_id)
+    assert med_after.quantity == 30
+    assert not any(d['medicine_id'] == med.medicine_id for d in recon_after['discrepancies'])
+
+
 
 
 
