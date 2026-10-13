@@ -9,3 +9,7 @@ def ok(data=None, *, status=200, **extra):
 
 def created(data=None, **extra):
     return ok(data, status=201, **extra)
+
+
+def no_content():
+    return '', 204

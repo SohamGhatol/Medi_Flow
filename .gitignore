@@ -302,8 +302,7 @@ frontend/.eslintcache
 # yarn.lock
 
 # Test files
-test_*.py
-*_test.py
+!backend/tests/**
 
 # Backup files
 *.backup

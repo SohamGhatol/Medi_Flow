@@ -32,57 +32,61 @@ class SalesService:
         total = Decimal("0")
         created_items = []
 
-        for raw in items:
-            med_id = raw.get("medicine_id")
-            if not med_id:
-                raise ValidationError("medicine_id is required for each item")
+        try:
+            for raw in items:
+                med_id = raw.get("medicine_id")
+                if not med_id:
+                    raise ValidationError("medicine_id is required for each item")
 
-            medicine = Medicine.query.get(med_id)
-            if not medicine:
-                raise NotFoundError(f"Medicine {med_id} not found")
+                medicine = Medicine.query.get(med_id)
+                if not medicine:
+                    raise NotFoundError(f"Medicine {med_id} not found")
 
-            try:
-                qty = int(raw.get("quantity", 0))
-            except (ValueError, TypeError):
-                raise ValidationError("Invalid quantity", details={"medicine_id": med_id})
+                try:
+                    qty = int(raw.get("quantity", 0))
+                except (ValueError, TypeError):
+                    raise ValidationError("Invalid quantity", details={"medicine_id": med_id})
 
-            if qty <= 0:
-                raise ValidationError("Quantity must be positive", details={"medicine_id": medicine.medicine_id})
+                if qty <= 0:
+                    raise ValidationError("Quantity must be positive", details={"medicine_id": medicine.medicine_id})
 
-            unit_price = Decimal(str(raw.get("price"))) if raw.get("price") is not None else Decimal(str(medicine.price or 0))
-            subtotal = unit_price * qty
+                unit_price = Decimal(str(raw.get("price"))) if raw.get("price") is not None else Decimal(str(medicine.price or 0))
+                subtotal = unit_price * qty
 
-            item = SaleItem(
-                sale_id=sale.sale_id,
-                medicine_id=medicine.medicine_id,
-                quantity=qty,
-                unit_price=unit_price,
-                subtotal=subtotal
-            )
-            db.session.add(item)
-            db.session.flush()
+                item = SaleItem(
+                    sale_id=sale.sale_id,
+                    medicine_id=medicine.medicine_id,
+                    quantity=qty,
+                    unit_price=unit_price,
+                    subtotal=subtotal
+                )
+                db.session.add(item)
+                db.session.flush()
 
-            # Allocate stock via FEFO
-            InventoryService.allocate_stock_fefo(
-                medicine_id=medicine.medicine_id,
-                requested_qty=qty,
-                allocation_type='sale',
-                reference_id=sale.sale_id,
-                sale_item=item
-            )
+                # Allocate stock via FEFO
+                InventoryService.allocate_stock_fefo(
+                    medicine_id=medicine.medicine_id,
+                    requested_qty=qty,
+                    allocation_type='sale',
+                    reference_id=sale.sale_id,
+                    sale_item=item
+                )
 
-            total += subtotal
-            created_items.append(item)
+                total += subtotal
+                created_items.append(item)
 
-        # Expand phase backwards compatibility: if exactly one item, populate legacy columns on Sale
-        if len(created_items) == 1:
-            sale.medicine_id = created_items[0].medicine_id
-            sale.quantity = created_items[0].quantity
-            sale.price = created_items[0].unit_price
+            # Expand phase backwards compatibility: if exactly one item, populate legacy columns on Sale
+            if len(created_items) == 1:
+                sale.medicine_id = created_items[0].medicine_id
+                sale.quantity = created_items[0].quantity
+                sale.price = created_items[0].unit_price
 
-        sale.total = total
-        db.session.commit()
-        return sale
+            sale.total = total
+            db.session.commit()
+            return sale
+        except Exception:
+            db.session.rollback()
+            raise
 
     @staticmethod
     def _format_sale_dict(sale: Sale) -> dict:
