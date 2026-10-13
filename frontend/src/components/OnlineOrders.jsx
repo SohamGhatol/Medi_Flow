@@ -201,10 +201,33 @@ const OnlineOrders = () => {
       setEditingOrderId(null);
     } catch (err) {
       console.error('Error updating order status:', err);
-      if (err.response?.data?.code === 'INVALID_OTP') {
+      const errorMessage =
+        err.details?.message ||
+        err.message ||
+        err.response?.data?.error?.message ||
+        err.response?.data?.message ||
+        'Error updating order status';
+
+      const isInvalidOtp =
+        err.code === 'INVALID_OTP' ||
+        err.details?.code === 'INVALID_OTP' ||
+        err.response?.data?.error?.details?.code === 'INVALID_OTP' ||
+        err.response?.data?.code === 'INVALID_OTP' ||
+        /invalid.*otp|invalid.*pin|delivery otp/i.test(errorMessage);
+
+      if (isInvalidOtp) {
         setOtpErrorModal(orderId);
+        showAlert({
+          type: 'error',
+          message: errorMessage || 'Invalid delivery OTP. Verification failed.',
+          title: 'Invalid OTP'
+        });
       } else {
-        showAlert({ type: 'error', message: err.response?.data?.message || 'Error updating order status', title: 'Error' });
+        showAlert({
+          type: 'error',
+          message: errorMessage,
+          title: 'Error'
+        });
       }
     } finally {
       setActionLoading(null);
@@ -215,11 +238,14 @@ const OnlineOrders = () => {
     try {
       setOtpErrorModal(null);
       await staffOrderService.regenerateOtp(orderId);
-      showAlert({ type: 'success', message: 'OTP Regenerated successfully', title: 'Success' });
+      showAlert({ type: 'success', message: 'OTP regenerated successfully. Customer can view new PIN.', title: 'Success' });
+      setInlineStatus('Delivered');
+      setEditingOrderId(orderId);
       submitInlineStatus(orderId);
     } catch (err) {
       console.error('Error regenerating OTP:', err);
-      showAlert({ type: 'error', message: err.response?.data?.message || 'Error regenerating OTP', title: 'Error' });
+      const errMsg = err.details?.message || err.message || err.response?.data?.error?.message || err.response?.data?.message || 'Error regenerating OTP';
+      showAlert({ type: 'error', message: errMsg, title: 'Error' });
     }
   };
 
@@ -239,16 +265,16 @@ const OnlineOrders = () => {
   // Skeleton Row Component
   const SkeletonRow = () => (
     <tr className="animate-pulse">
-      <td className="px-6 py-4 whitespace-nowrap"><div className="h-4 bg-slate-200 rounded w-16"></div></td>
-      <td className="px-6 py-4 whitespace-nowrap">
-        <div className="h-4 bg-slate-200 rounded w-32 mb-2"></div>
-        <div className="h-3 bg-slate-200 rounded w-48"></div>
+      <td className="px-4 py-3.5 whitespace-nowrap"><div className="h-4 bg-slate-200 rounded w-12"></div></td>
+      <td className="px-4 py-3.5 whitespace-nowrap">
+        <div className="h-4 bg-slate-200 rounded w-28 mb-1.5"></div>
+        <div className="h-3 bg-slate-200 rounded w-40"></div>
       </td>
-      <td className="px-6 py-4 whitespace-nowrap"><div className="h-4 bg-slate-200 rounded w-24"></div></td>
-      <td className="px-6 py-4 whitespace-nowrap"><div className="h-4 bg-slate-200 rounded w-20"></div></td>
-      <td className="px-6 py-4 whitespace-nowrap"><div className="h-6 bg-slate-200 rounded-full w-24"></div></td>
-      <td className="px-6 py-4 whitespace-nowrap"><div className="h-6 bg-slate-200 rounded-full w-24"></div></td>
-      <td className="px-6 py-4 whitespace-nowrap"><div className="h-4 bg-slate-200 rounded w-24"></div></td>
+      <td className="px-4 py-3.5 whitespace-nowrap"><div className="h-4 bg-slate-200 rounded w-20"></div></td>
+      <td className="px-4 py-3.5 whitespace-nowrap"><div className="h-4 bg-slate-200 rounded w-16"></div></td>
+      <td className="px-4 py-3.5 whitespace-nowrap"><div className="h-6 bg-slate-200 rounded-full w-20"></div></td>
+      <td className="px-4 py-3.5 whitespace-nowrap"><div className="h-6 bg-slate-200 rounded-full w-20"></div></td>
+      <td className="px-4 py-3.5 whitespace-nowrap sticky right-0 bg-white"><div className="h-4 bg-slate-200 rounded w-20"></div></td>
     </tr>
   );
 
@@ -369,13 +395,13 @@ const OnlineOrders = () => {
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-slate-50">
               <tr>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Order ID</th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Total</th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Prescription</th>
-                <th scope="col" className="px-6 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                <th scope="col" className="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Order ID</th>
+                <th scope="col" className="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
+                <th scope="col" className="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Date</th>
+                <th scope="col" className="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Total</th>
+                <th scope="col" className="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                <th scope="col" className="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Prescription</th>
+                <th scope="col" className="px-4 py-3.5 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider sticky right-0 bg-slate-50 shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] z-10">Actions</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-slate-200">
@@ -398,26 +424,26 @@ const OnlineOrders = () => {
                 </tr>
               ) : (
                 orders.map((order) => (
-                  <tr key={order.order_id} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-900">
+                  <tr key={order.order_id} className="hover:bg-slate-50 group transition-colors">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-semibold text-slate-900">
                       #{order.order_id}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-slate-900">{order.customer_name}</span>
-                        <span className="text-sm text-slate-500">{order.customer_email}</span>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <div className="flex flex-col max-w-[200px]">
+                        <span className="text-sm font-semibold text-slate-900 truncate" title={order.customer_name}>{order.customer_name}</span>
+                        <span className="text-xs text-slate-500 truncate" title={order.customer_email}>{order.customer_email}</span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm text-slate-500">
                       {new Date(order.order_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-bold text-slate-900">
                       ₹{order.total_amount.toFixed(2)}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
+                    <td className="px-4 py-3.5 whitespace-nowrap">
                       <StatusBadge status={order.status} />
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm">
                       {order.requires_prescription ? (
                         <div className="flex flex-col items-start gap-1">
                           <StatusBadge status={order.prescription_status} />
@@ -431,26 +457,27 @@ const OnlineOrders = () => {
                         <span className="text-slate-400 italic">N/A</span>
                       )}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                      <div className="flex items-center space-x-3">
+                    <td className="px-4 py-3.5 whitespace-nowrap text-sm font-medium sticky right-0 bg-white group-hover:bg-slate-50 shadow-[-6px_0_10px_-4px_rgba(0,0,0,0.06)] z-10 transition-colors">
+                      <div className="flex items-center gap-2.5 flex-nowrap">
                         {order.prescription_uploaded && (
                           <button
                             onClick={() => setSelectedOrder(order)}
-                            className="text-primary-600 hover:text-primary-800 transition-colors focus:outline-none focus:underline font-medium"
+                            className="text-primary-600 hover:text-primary-800 transition-colors focus:outline-none focus:underline font-medium text-xs sm:text-sm whitespace-nowrap"
                           >
                             {order.needs_review ? 'Review Rx' : 'View Rx'}
                           </button>
                         )}
                         
                         {editingOrderId === order.order_id ? (
-                          <div className="flex items-center space-x-2">
+                          <div className="flex items-center gap-1.5 flex-nowrap">
                             <select
                               autoFocus
                               value={inlineStatus}
                               onChange={(e) => setInlineStatus(e.target.value)}
-                              className="border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm p-1"
+                              className="border border-slate-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 text-xs py-1 px-2 bg-white text-slate-800 font-medium"
                               onKeyDown={(e) => {
                                 if (e.key === 'Enter' && inlineStatus !== 'Custom') submitInlineStatus(order.order_id);
+                                if (e.key === 'Escape') setEditingOrderId(null);
                               }}
                             >
                               <option value="Processing">Processing</option>
@@ -468,33 +495,43 @@ const OnlineOrders = () => {
                                 onChange={(e) => setCustomStatus(e.target.value)}
                                 onKeyDown={(e) => {
                                   if (e.key === 'Enter') submitInlineStatus(order.order_id);
+                                  if (e.key === 'Escape') setEditingOrderId(null);
                                 }}
-                                className="border-gray-300 rounded-md shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm p-1 w-28"
+                                className="border border-slate-300 rounded-md shadow-sm focus:border-primary-500 focus:ring-1 focus:ring-primary-500 text-xs py-1 px-2 w-24 text-slate-800"
                               />
                             )}
                             
                             <button
                               onClick={() => submitInlineStatus(order.order_id)}
                               disabled={actionLoading === order.order_id}
-                              className="text-white bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded shadow-sm text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="text-white bg-primary-600 hover:bg-primary-700 active:bg-primary-800 px-2.5 py-1 rounded shadow-sm text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500 transition-colors whitespace-nowrap flex items-center justify-center min-w-[52px]"
                             >
-                              {actionLoading === order.order_id ? '...' : 'Submit'}
+                              {actionLoading === order.order_id ? (
+                                <svg className="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24">
+                                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                              ) : 'Submit'}
                             </button>
                             <button
                               onClick={() => setEditingOrderId(null)}
-                              className="text-gray-500 hover:text-gray-700 px-2 py-1 text-xs font-medium focus:outline-none"
+                              className="text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 px-2 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap focus:outline-none"
                             >
                               Cancel
                             </button>
                           </div>
+                        ) : order.status === 'Delivered' ? (
+                          !order.prescription_uploaded && (
+                            <span className="text-slate-400 text-xs italic">Completed</span>
+                          )
                         ) : (
                           <button
                             onClick={() => handleUpdateStatus(order.order_id, order.status)}
-                            disabled={actionLoading === order.order_id || order.status === 'Delivered'}
-                            className="text-blue-600 hover:text-blue-800 transition-colors focus:outline-none focus:underline disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                            disabled={actionLoading === order.order_id}
+                            className="text-primary-600 hover:text-primary-800 transition-colors focus:outline-none focus:underline font-medium text-xs sm:text-sm flex items-center whitespace-nowrap"
                           >
                             {actionLoading === order.order_id ? (
-                              <svg className="animate-spin h-4 w-4 text-blue-600 mr-1" fill="none" viewBox="0 0 24 24">
+                              <svg className="animate-spin h-3.5 w-3.5 text-primary-600 mr-1" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                               </svg>
@@ -836,23 +873,31 @@ const OnlineOrders = () => {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-2">Incorrect OTP</h3>
-              <p className="text-slate-600">The PIN you entered is invalid. Please try again or generate a new PIN if the customer hasn't received it.</p>
+              <h3 className="text-xl font-bold text-slate-900 mb-2">Incorrect OTP / PIN</h3>
+              <p className="text-slate-600 text-sm">The delivery PIN you entered is invalid. Please verify the 4-digit PIN with the customer or generate a new PIN.</p>
             </div>
-            <div className="p-4 bg-slate-50 border-t border-slate-100 flex gap-3">
+            <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center gap-2.5">
+              <button
+                onClick={() => setOtpErrorModal(null)}
+                className="px-3.5 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-100 font-semibold text-xs transition-colors"
+              >
+                Cancel
+              </button>
               <button
                 onClick={() => {
                   const orderId = otpErrorModal;
                   setOtpErrorModal(null);
+                  setInlineStatus('Delivered');
+                  setEditingOrderId(orderId);
                   submitInlineStatus(orderId);
                 }}
-                className="flex-1 bg-white border border-slate-300 text-slate-700 py-2.5 rounded-lg hover:bg-slate-100 font-semibold transition-colors"
+                className="flex-1 bg-white border border-slate-300 text-slate-700 py-2.5 rounded-lg hover:bg-slate-100 font-semibold text-xs transition-colors"
               >
                 Try Again
               </button>
               <button
                 onClick={() => handleRegenerateOtp(otpErrorModal)}
-                className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 font-semibold transition-colors shadow-sm"
+                className="flex-1 bg-primary-600 text-white py-2.5 rounded-lg hover:bg-primary-700 font-semibold text-xs transition-colors shadow-sm"
               >
                 Regenerate OTP
               </button>
