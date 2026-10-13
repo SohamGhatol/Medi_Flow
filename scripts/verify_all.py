@@ -154,7 +154,7 @@ table_body = "\n".join(f"| {c[0]} | {c[1]} | **{c[2]}** | {c[3]} |" for c in cla
 add_report_section("7. Claim-by-Claim Proof Table", 0, table_header + table_body)
 
 # Write full VERIFICATION_REPORT.md
-report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 2)
+report_content = f"""# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 3)
 
 Generated automatically on: {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}
 

@@ -299,4 +299,5 @@ def get_chat_logs(current_user):
         
         return jsonify(result), 200
     except Exception as e:
-        return jsonify({'message': 'Error retrieving logs', 'error': str(e)}), 500
+        logger.exception("Error retrieving logs: %s", e)
+        return jsonify({'message': 'Error retrieving logs', 'error': 'Internal server error'}), 500

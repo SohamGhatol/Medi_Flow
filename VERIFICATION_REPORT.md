@@ -1,13 +1,13 @@
-# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 2)
+# VERIFICATION_REPORT.md — Medi-Flow Systems: Evidence Run (Phase 3)
 
-Generated automatically on: 2026-10-13 17:23:47 UTC
+Generated automatically on: 2026-10-13 17:56:39 UTC
 
 This document contains real, unedited command execution outputs proving system behavior and architecture.
 
 ---
 
 ### 1. Fresh DB from Migrations & Seeding
-**Status:** PASS (Exit: 0, Duration: 5.32s)
+**Status:** PASS (Exit: 0, Duration: 4.54s)
 ```
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
 INFO  [alembic.runtime.migration] Will assume transactional DDL.
@@ -24,7 +24,7 @@ Total catalog size: 75 medicines.
 ---
 
 ### 2. Migration Downgrade/Upgrade Round Trip
-**Status:** PASS (Exit: 0, Duration: 2.77s)
+**Status:** PASS (Exit: 0, Duration: 2.74s)
 ```
 Downgrade:
 INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
@@ -39,9 +39,9 @@ INFO  [alembic.runtime.migration] Running upgrade 4cefa63d7d3b -> d16e5312bce3, 
 ---
 
 ### 3. Backend Pytest & Code Coverage
-**Status:** PASS (Exit: 0, Duration: 6.28s)
+**Status:** PASS (Exit: 0, Duration: 6.67s)
 ```
-.......................                                                  [100%]
+..........................                                               [100%]
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.10.1-final-0 _______________
 
@@ -51,15 +51,15 @@ auth\__init__.py                        0      0   100%
 auth\decorators.py                     33     14    58%   12-16, 25-28, 37-41
 auth\jwt_utils.py                      27      5    81%   16, 22-25
 routes\__init__.py                      0      0   100%
-routes\admin_routes.py                177    130    27%   15-29, 36-49, 56-90, 97-127, 134-149, 158-170, 178-192, 198-210, 217-242, 249-269, 276-287
-routes\auth_routes.py                  32     19    41%   13-30, 43-62, 69
-routes\chatbot_routes.py              156    122    22%   24-26, 31-152, 158-173, 179-192, 198-227, 233-255, 261-272, 278-299
-routes\chatbot_routes_v2.py           266    250     6%   27-418, 428-440, 446-450
-routes\chatbot_training_routes.py      87     59    32%   17-44, 50-54, 60-65, 71-75, 81-90, 96-103, 109-124, 131-138
+routes\admin_routes.py                 68     21    69%   15, 23, 31-33, 41-43, 51-52, 62, 71, 78, 86-88, 96-98, 106-107
+routes\auth_routes.py                  20      7    65%   13-15, 21-23, 30
+routes\chatbot_routes.py              159    123    23%   27-29, 34-155, 161-176, 182-195, 201-230, 236-258, 264-275, 281-303
+routes\chatbot_routes_v2.py           268    252     6%   27-418, 428-441, 447-452
+routes\chatbot_training_routes.py      94     64    32%   20-39, 45-50, 56-62, 68-73, 79-89, 95-103, 109-125, 132-140
 routes\customer_auth_routes.py         44     21    52%   13-15, 24-29, 49, 66-68, 75-81, 87-92, 102-107
 routes\customer_cart_routes.py         45     22    51%   13-14, 21-35, 42-51, 58-59, 66-67, 74-75
 routes\customer_order_routes.py        49     24    51%   12-15, 22-39, 53-54, 61-62, 69-70, 77-78, 85-86
-routes\customer_product_routes.py     109     91    17%   12-101, 106-138, 143-166, 171-195, 200-217, 222-267
+routes\customer_product_routes.py      29     13    55%   10-21, 27, 33, 39, 45-49, 55-57
 routes\dead_stock_routes.py            14      3    79%   16-18
 routes\demand_routes.py                25     12    52%   12-17, 24-28, 35-37
 routes\expiry_routes.py                16      4    75%   13-14, 22-23
@@ -67,35 +67,37 @@ routes\medicine_routes.py              62     25    60%   13-22, 29-30, 38-40, 4
 routes\purchase_routes.py              34     14    59%   14-23, 31-33, 44-45, 53-56
 routes\replenishment_routes.py         19      5    74%   15-16, 24-26
 routes\report_routes.py                40     16    60%   14-15, 22-25, 32-34, 41-42, 49-50, 60-62
-routes\sales_routes.py                 42     23    45%   15-20, 27-53, 65-66, 73-78
-routes\staff_order_routes.py           84     45    46%   16-27, 34-35, 42-58, 66-77, 88-89, 96-97, 104-117, 128-134, 141-142, 149-150
+routes\sales_routes.py                 40     21    48%   15-20, 27-53, 65-66, 73-76
+routes\staff_order_routes.py           82     43    48%   16-27, 34-35, 42-56, 64-75, 86-87, 94-95, 102-115, 126-132, 139-140, 147-148
 routes\supplier_routes.py              38     13    66%   15-17, 24-25, 33-35, 43-45, 53-54
+services\admin_service.py             122     70    43%   9-10, 22-25, 35-61, 65-88, 92-102, 111-112, 126, 137, 151-153, 159, 164, 166, 171-173, 179, 185-187
+services\auth_service.py               13      7    46%   9-22
 services\cart_service.py               75     57    24%   12-50, 60-93, 97-113, 117-125, 129-130, 134
 services\customer_service.py           92     74    20%   12-59, 63-79, 83-97, 101-108, 112-120, 127-139
 services\dead_stock_service.py        139    119    14%   41-268
 services\demand_service.py             95     79    17%   15-37, 41-106, 115-158, 165-196
 services\inventory_service.py         120     77    36%   29, 35, 57, 74-81, 102-129, 138-143, 148-158, 162-249, 256-268
 services\invoice_service.py            88     15    83%   33, 75-81, 93-97, 117-118
-services\medicine_service.py          200    127    36%   15, 21-34, 40, 48, 54, 56-65, 74-106, 153, 169, 174, 182-186, 212-260, 264-297, 301-305, 309-313
+services\medicine_service.py          269    157    42%   15, 21-34, 40, 48, 54, 56-65, 74-106, 153, 169, 174, 182-186, 212-260, 264-297, 301-305, 309-313, 340, 350, 353, 356, 359, 362, 365, 367, 409-413, 474-482, 494-512
 services\notification_service.py       51     19    63%   14, 37-38, 48-62, 70-71
 services\ocr_service.py                23     16    30%   14-31
-services\order_service.py             287    182    37%   35-57, 67-175, 182, 186, 189, 219-257, 261-292, 296-306, 310-318, 326-330, 334-338, 342, 345, 352-362, 408, 485-504, 527-542, 552-573, 583-588
-services\payment_service.py            23      3    87%   13, 16, 20
+services\order_service.py             293    183    38%   35-57, 67-175, 182, 186, 189, 219-257, 261-292, 296-306, 310-318, 326-330, 334-338, 342, 345, 352-362, 408, 415, 492-511, 534-549, 559-580, 590-595
+services\payment_service.py            24      3    88%   13, 16, 20
 services\purchase_service.py          107     28    74%   16, 20, 24, 42, 46, 57, 60-65, 74, 78, 85, 93, 96, 116, 136-140, 143-147, 159
 services\replenishment_service.py      80     53    34%   18-132, 140-141, 144
 services\report_service.py            101     69    32%   42-100, 104-150, 162-163, 176-237
 services\sales_query.py                 5      0   100%
-services\sales_service.py              78     29    63%   20, 39, 43, 47-48, 51, 93-94, 109-132, 136-139
+services\sales_service.py              82     31    62%   20, 39, 43, 47-48, 51, 93-94, 109-132, 136-137, 141-144
 services\supplier_service.py           52     13    75%   19, 26, 44, 47, 49, 51, 53, 57, 64-68
 -----------------------------------------------------------------
-TOTAL                                3015   1877    38%
-23 passed in 3.55s
+TOTAL                                3037   1792    41%
+26 passed in 3.95s
 ```
 
 ---
 
 ### 4. Ruff Linter & Vulture Dead Code Analysis
-**Status:** FAIL (Exit: 1, Duration: 1.05s)
+**Status:** FAIL (Exit: 1, Duration: 0.33s)
 ```
 Ruff:
 I001 [*] Import block is un-sorted or un-formatted
@@ -519,110 +521,195 @@ help: Organize imports
 I001 [*] Import block is un-sorted or un-formatted
  --> routes\admin_routes.py:1:1
   |
-1 | / from flask import Blueprint, request, jsonify
-2 | | from models.user import User, Role, db
-3 | | from models.medicine import Company
-4 | | from routes.auth_routes import token_required, role_required
-  | |____________________________________________________________^
+1 | / from flask import Blueprint, request
+2 | | from services.admin_service import AdminService
+3 | | from auth.decorators import token_required, role_required
+4 | | from utils.responses import ok, created
+  | |_______________________________________^
 5 |
 6 |   admin_bp = Blueprint('admin', __name__)
   |
 help: Organize imports
   |
-  - from flask import Blueprint, request, jsonify
-  - from models.user import User, Role, db
-1 + from flask import Blueprint, jsonify, request
+1 | from flask import Blueprint, request
 2 +
-3 | from models.medicine import Company
-  - from routes.auth_routes import token_required, role_required
-4 + from models.user import Role, User, db
-5 + from routes.auth_routes import role_required, token_required
+3 + from auth.decorators import role_required, token_required
+4 | from services.admin_service import AdminService
+  - from auth.decorators import token_required, role_required
+  - from utils.responses import ok, created
+5 + from utils.responses import created, ok
 6 |
   |
 
 I001 [*] Import block is un-sorted or un-formatted
  --> routes\auth_routes.py:1:1
   |
-1 | / from flask import Blueprint, request, jsonify
-2 | | from models.user import User, db
-3 | | from auth.decorators import token_required, role_required
-4 | | from auth.jwt_utils import encode_token
-5 | | from errors import ValidationError, AuthenticationError, ConflictError
-  | |______________________________________________________________________^
+1 | / from flask import Blueprint, request
+2 | | from services.auth_service import AuthService
+3 | | from services.admin_service import AdminService
+4 | | from auth.decorators import token_required
+5 | | from utils.responses import ok, created
+  | |_______________________________________^
 6 |
 7 |   auth_bp = Blueprint('auth', __name__)
   |
 help: Organize imports
   |
-  - from flask import Blueprint, request, jsonify
-  - from models.user import User, db
-  - from auth.decorators import token_required, role_required
-1 + from flask import Blueprint, jsonify, request
+1 | from flask import Blueprint, request
+  - from services.auth_service import AuthService
+  - from services.admin_service import AdminService
 2 +
-3 + from auth.decorators import role_required, token_required
-4 | from auth.jwt_utils import encode_token
-  - from errors import ValidationError, AuthenticationError, ConflictError
-5 + from errors import AuthenticationError, ConflictError, ValidationError
-6 + from models.user import User, db
+3 | from auth.decorators import token_required
+  - from utils.responses import ok, created
+4 + from services.admin_service import AdminService
+5 + from services.auth_service import AuthService
+6 + from utils.responses import created, ok
 7 |
-  |
-
-F401 [*] `auth.decorators.role_required` imported but unused
- --> routes\auth_routes.py:3:45
-  |
-1 | from flask import Blueprint, request, jsonify
-2 | from models.user import User, db
-3 | from auth.decorators import token_required, role_required
-  |                                             ^^^^^^^^^^^^^
-4 | from auth.jwt_utils import encode_token
-5 | from errors import ValidationError, AuthenticationError, ConflictError
-  |
-help: Remove unused import: `auth.decorators.role_required`
-  |
-2 | from models.user import User, db
-  - from auth.decorators import token_required, role_required
-3 + from auth.decorators import token_required
-4 | from auth.jwt_utils import encode_token
   |
 
 I001 [*] Import block is un-sorted or un-formatted
   --> routes\chatbot_routes.py:1:1
    |
- 1 | / from flask import Blueprint, request, jsonify
- 2 | | from models.chatbot_kb import ChatbotKB, ChatbotLog, db
- 3 | | from routes.auth_routes import token_required
- 4 | | from datetime import datetime
- 5 | | import json
- 6 | |
- 7 | | # Import advanced chatbot components
- 8 | | from chatbot.nlp_engine import MedicalNLPEngine
- 9 | | from chatbot.inference_engine import MedicalInferenceEngine
-10 | | from chatbot.training_system import ChatbotTrainingSystem, ConversationContext
+ 1 | / import logging
+ 2 | | from flask import Blueprint, request, jsonify
+ 3 | | from models.chatbot_kb import ChatbotKB, ChatbotLog, db
+ 4 | | from auth.decorators import token_required
+ 5 | | from datetime import datetime
+ 6 | | import json
+ 7 | |
+ 8 | | # Import advanced chatbot components
+ 9 | | from chatbot.nlp_engine import MedicalNLPEngine
+10 | | from chatbot.inference_engine import MedicalInferenceEngine
+11 | | from chatbot.training_system import ChatbotTrainingSystem, ConversationContext
    | |______________________________________________________________________________^
-11 |
-12 |   chatbot_bp = Blueprint('chatbot', __name__)
+12 |
+13 |   logger = logging.getLogger(__name__)
    |
 help: Organize imports
    |
+1  + import json
+2  | import logging
    - from flask import Blueprint, request, jsonify
    - from models.chatbot_kb import ChatbotKB, ChatbotLog, db
-   - from routes.auth_routes import token_required
-1  + import json
-2  | from datetime import datetime
+3  + from datetime import datetime
+4  +
+5  + from flask import Blueprint, jsonify, request
+6  +
+7  | from auth.decorators import token_required
+   - from datetime import datetime
    - import json
-3  |
-4  + from flask import Blueprint, jsonify, request
-5  +
-6  + from chatbot.inference_engine import MedicalInferenceEngine
-7  +
-8  | # Import advanced chatbot components
-9  | from chatbot.nlp_engine import MedicalNLPEngine
+8  + from chatbot.inference_engine import MedicalInferenceEngine
+9  |
+10 | # Import advanced chatbot components
+11 | from chatbot.nlp_engine import MedicalNLPEngine
    - from chatbot.inference_engine import MedicalInferenceEngine
-10 | from chatbot.training_system import ChatbotTrainingSystem, ConversationContext
-11 + from models.chatbot_kb import ChatbotKB, ChatbotLog, db
-12 + from routes.auth_routes import token_required
-13 |
+12 | from chatbot.training_system import ChatbotTrainingSystem, ConversationContext
+13 + from models.chatbot_kb import ChatbotKB, ChatbotLog, db
+14 |
    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> routes\chatbot_routes.py:153:25
+    |
+151 |             'context': context.get_context()
+152 |         }), 200
+153 |     except Exception as e:
+    |                         ^
+154 |         db.session.rollback()
+155 |         return jsonify({'message': 'Error processing query', 'error': 'Internal server error'}), 500
+    |
+help: Remove assignment to unused variable `e`
+    |
+152 |         }), 200
+    -     except Exception as e:
+153 +     except Exception:
+154 |         db.session.rollback()
+    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> routes\chatbot_routes.py:175:25
+    |
+174 |         return jsonify(result), 200
+175 |     except Exception as e:
+    |                         ^
+176 |         return jsonify({'message': 'Error retrieving knowledge base', 'error': 'Internal server error'}), 500
+    |
+help: Remove assignment to unused variable `e`
+    |
+174 |         return jsonify(result), 200
+    -     except Exception as e:
+175 +     except Exception:
+176 |         return jsonify({'message': 'Error retrieving knowledge base', 'error': 'Internal server error'}), 500
+    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> routes\chatbot_routes.py:194:25
+    |
+192 |             'last_updated': entry.last_updated.isoformat()
+193 |         }), 200
+194 |     except Exception as e:
+    |                         ^
+195 |         return jsonify({'message': 'Error retrieving entry', 'error': 'Internal server error'}), 500
+    |
+help: Remove assignment to unused variable `e`
+    |
+193 |         }), 200
+    -     except Exception as e:
+194 +     except Exception:
+195 |         return jsonify({'message': 'Error retrieving entry', 'error': 'Internal server error'}), 500
+    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> routes\chatbot_routes.py:228:25
+    |
+226 |             'id': new_entry.id
+227 |         }), 201
+228 |     except Exception as e:
+    |                         ^
+229 |         db.session.rollback()
+230 |         return jsonify({'message': 'Error creating entry', 'error': 'Internal server error'}), 500
+    |
+help: Remove assignment to unused variable `e`
+    |
+227 |         }), 201
+    -     except Exception as e:
+228 +     except Exception:
+229 |         db.session.rollback()
+    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> routes\chatbot_routes.py:256:25
+    |
+255 |         return jsonify({'message': 'Entry updated successfully'}), 200
+256 |     except Exception as e:
+    |                         ^
+257 |         db.session.rollback()
+258 |         return jsonify({'message': 'Error updating entry', 'error': 'Internal server error'}), 500
+    |
+help: Remove assignment to unused variable `e`
+    |
+255 |         return jsonify({'message': 'Entry updated successfully'}), 200
+    -     except Exception as e:
+256 +     except Exception:
+257 |         db.session.rollback()
+    |
+
+F841 [*] Local variable `e` is assigned to but never used
+   --> routes\chatbot_routes.py:273:25
+    |
+272 |         return jsonify({'message': 'Entry deleted successfully'}), 200
+273 |     except Exception as e:
+    |                         ^
+274 |         db.session.rollback()
+275 |         return jsonify({'message': 'Error deleting entry', 'error': 'Internal server error'}), 500
+    |
+help: Remove assignment to unused variable `e`
+    |
+272 |         return jsonify({'message': 'Entry deleted successfully'}), 200
+    -     except Exception as e:
+273 +     except Exception:
+274 |         db.session.rollback()
+    |
 
 I001 [*] Import block is un-sorted or un-formatted
   --> routes\chatbot_routes_v2.py:6:1
@@ -752,27 +839,26 @@ help: Remove extraneous `f` prefix
     |
 
 I001 [*] Import block is un-sorted or un-formatted
- --> routes\chatbot_training_routes.py:5:1
-  |
-3 |   """
-4 |
-5 | / from flask import Blueprint, request, jsonify
-6 | | from routes.auth_routes import token_required
-7 | | from chatbot.training_system import ChatbotTrainingSystem
-  | |_________________________________________________________^
-8 |
-9 |   training_bp = Blueprint('chatbot_training', __name__)
-  |
+  --> routes\chatbot_training_routes.py:5:1
+   |
+ 3 |   """
+ 4 |
+ 5 | / import logging
+ 6 | | from flask import Blueprint, request, jsonify
+ 7 | | from auth.decorators import token_required
+ 8 | | from chatbot.training_system import ChatbotTrainingSystem
+   | |_________________________________________________________^
+ 9 |
+10 |   logger = logging.getLogger(__name__)
+   |
 help: Organize imports
   |
-4 |
+5 | import logging
   - from flask import Blueprint, request, jsonify
-  - from routes.auth_routes import token_required
-5 + from flask import Blueprint, jsonify, request
 6 +
-7 | from chatbot.training_system import ChatbotTrainingSystem
-8 + from routes.auth_routes import token_required
-9 |
+7 + from flask import Blueprint, jsonify, request
+8 +
+9 | from auth.decorators import token_required
   |
 
 I001 [*] Import block is un-sorted or un-formatted
@@ -894,61 +980,18 @@ help: Organize imports
 I001 [*] Import block is un-sorted or un-formatted
  --> routes\customer_product_routes.py:1:1
   |
-1 | / from flask import Blueprint, request, jsonify
-2 | | from models.medicine import Medicine, Company, db
-3 | | from models.customer import CartItem
-4 | | from routes.customer_auth_routes import customer_token_required
-5 | | from datetime import datetime
-  | |_____________________________^
-6 |
-7 |   customer_product_bp = Blueprint('customer_products', __name__)
+1 | / from flask import Blueprint, request
+2 | | from services.medicine_service import MedicineService
+3 | | from utils.responses import ok
+  | |______________________________^
+4 |
+5 |   customer_product_bp = Blueprint('customer_products', __name__)
   |
 help: Organize imports
   |
-  - from flask import Blueprint, request, jsonify
-  - from models.medicine import Medicine, Company, db
-1 + from datetime import datetime
+1 | from flask import Blueprint, request
 2 +
-3 + from flask import Blueprint, jsonify, request
-4 +
-5 | from models.customer import CartItem
-6 + from models.medicine import Company, Medicine, db
-7 | from routes.customer_auth_routes import customer_token_required
-  - from datetime import datetime
-8 |
-  |
-
-F401 [*] `models.customer.CartItem` imported but unused
- --> routes\customer_product_routes.py:3:29
-  |
-1 | from flask import Blueprint, request, jsonify
-2 | from models.medicine import Medicine, Company, db
-3 | from models.customer import CartItem
-  |                             ^^^^^^^^
-4 | from routes.customer_auth_routes import customer_token_required
-5 | from datetime import datetime
-  |
-help: Remove unused import: `models.customer.CartItem`
-  |
-2 | from models.medicine import Medicine, Company, db
-  - from models.customer import CartItem
-3 | from routes.customer_auth_routes import customer_token_required
-  |
-
-F401 [*] `routes.customer_auth_routes.customer_token_required` imported but unused
- --> routes\customer_product_routes.py:4:41
-  |
-2 | from models.medicine import Medicine, Company, db
-3 | from models.customer import CartItem
-4 | from routes.customer_auth_routes import customer_token_required
-  |                                         ^^^^^^^^^^^^^^^^^^^^^^^
-5 | from datetime import datetime
-  |
-help: Remove unused import: `routes.customer_auth_routes.customer_token_required`
-  |
-3 | from models.customer import CartItem
-  - from routes.customer_auth_routes import customer_token_required
-4 | from datetime import datetime
+3 | from services.medicine_service import MedicineService
   |
 
 I001 [*] Import block is un-sorted or un-formatted
@@ -1188,6 +1231,40 @@ help: Organize imports
 8 |
   |
 
+F401 [*] `models.sale.Sale` imported but unused
+ --> routes\sales_routes.py:5:25
+  |
+3 | from services.sales_service import SalesService
+4 | from services.invoice_service import InvoiceService
+5 | from models.sale import Sale
+  |                         ^^^^
+6 | from errors import ValidationError, NotFoundError
+  |
+help: Remove unused import: `models.sale.Sale`
+  |
+4 | from services.invoice_service import InvoiceService
+  - from models.sale import Sale
+5 | from errors import ValidationError, NotFoundError
+  |
+
+F401 [*] `errors.NotFoundError` imported but unused
+ --> routes\sales_routes.py:6:37
+  |
+4 | from services.invoice_service import InvoiceService
+5 | from models.sale import Sale
+6 | from errors import ValidationError, NotFoundError
+  |                                     ^^^^^^^^^^^^^
+7 |
+8 | sales_bp = Blueprint('sales', __name__)
+  |
+help: Remove unused import: `errors.NotFoundError`
+  |
+5 | from models.sale import Sale
+  - from errors import ValidationError, NotFoundError
+6 + from errors import ValidationError
+7 |
+  |
+
 I001 [*] Import block is un-sorted or un-formatted
  --> routes\staff_order_routes.py:1:1
   |
@@ -1220,6 +1297,23 @@ help: Organize imports
 10 |
    |
 
+F401 [*] `models.order.Order` imported but unused
+ --> routes\staff_order_routes.py:3:26
+  |
+1 | from flask import Blueprint, request, jsonify, send_file
+2 | import os
+3 | from models.order import Order
+  |                          ^^^^^
+4 | from auth.decorators import token_required, role_required
+5 | from constants import Role
+  |
+help: Remove unused import: `models.order.Order`
+  |
+2 | import os
+  - from models.order import Order
+3 | from auth.decorators import token_required, role_required
+  |
+
 I001 [*] Import block is un-sorted or un-formatted
  --> routes\supplier_routes.py:1:1
   |
@@ -1246,6 +1340,40 @@ help: Organize imports
 6 + from utils.responses import created, no_content, ok
 7 + from utils.validation import get_json_body
 8 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> services\admin_service.py:1:1
+  |
+1 | / from models.user import User, Role, db
+2 | | from models.medicine import Company
+3 | | from errors import NotFoundError, ValidationError, ConflictError
+  | |________________________________________________________________^
+help: Organize imports
+  |
+  - from models.user import User, Role, db
+1 + from errors import ConflictError, NotFoundError, ValidationError
+2 | from models.medicine import Company
+  - from errors import NotFoundError, ValidationError, ConflictError
+3 + from models.user import Role, User, db
+4 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> services\auth_service.py:1:1
+  |
+1 | / from models.user import User
+2 | | from auth.jwt_utils import encode_token
+3 | | from errors import ValidationError, AuthenticationError
+  | |_______________________________________________________^
+help: Organize imports
+  |
+1 + from auth.jwt_utils import encode_token
+2 + from errors import AuthenticationError, ValidationError
+3 | from models.user import User
+  - from auth.jwt_utils import encode_token
+  - from errors import ValidationError, AuthenticationError
+4 |
   |
 
 I001 [*] Import block is un-sorted or un-formatted
@@ -1283,17 +1411,17 @@ help: Replace with `Supplier.is_active`
    |
 note: This is an unsafe fix and may change runtime behavior
 
-Found 61 errors.
-[*] 45 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).
+Found 69 errors.
+[*] 53 fixable with `--fix` (2 unsafe fixes available with `--fix --unsafe-fixes`).
 
 Vulture:
-services\payment_service.py:42: unused variable 'provider_name' (100% confidence)
+
 ```
 
 ---
 
 ### 5. Frontend Unit Tests & Production Build
-**Status:** PASS (Exit: 0, Duration: 23.81s)
+**Status:** PASS (Exit: 0, Duration: 19.14s)
 ```
 Tests:
 > msms-frontend@1.0.0 test
@@ -1303,23 +1431,23 @@ Tests:
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:26164) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:36664) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/httpClient.test.js
-(node:36448) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:35416) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/format.test.js
-(node:29108) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:27892) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/usePosCart.test.js
-(node:50096) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(node:20852) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 PASS src/__tests__/StatusBadge.test.js
 
 Test Suites: 4 passed, 4 total
 Tests:       12 passed, 12 total
 Snapshots:   0 total
-Time:        3.811 s, estimated 15 s
+Time:        2.926 s
 Ran all test suites.
 
 Build:
@@ -1340,16 +1468,16 @@ src\components\ChatWidgetV2.jsx
   Line 332:7:   Unexpected console statement                no-console
 
 src\components\Checkout.jsx
-  Line 25:6:  React Hook useEffect has a missing dependency: 'fetchCartAndValidate'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 27:6:  React Hook useEffect has a missing dependency: 'fetchCartAndValidate'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 
 src\components\CustomerDashboard.jsx
-  Line 19:9:  'customer' is assigned a value but never used                                                                         no-unused-vars
-  Line 31:6:  React Hook useEffect has a missing dependency: 'fetchOrderDetails'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
-  Line 58:9:  'handleLogout' is assigned a value but never used                                                                     no-unused-vars
+  Line 20:9:  'customer' is assigned a value but never used                                                                         no-unused-vars
+  Line 32:6:  React Hook useEffect has a missing dependency: 'fetchOrderDetails'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 59:9:  'handleLogout' is assigned a value but never used                                                                     no-unused-vars
 
 src\components\CustomerLogin.jsx
-  Line 23:22:  Unnecessary escape character: \.  no-useless-escape
-  Line 23:31:  Unnecessary escape character: \.  no-useless-escape
+  Line 25:22:  Unnecessary escape character: \.  no-useless-escape
+  Line 25:31:  Unnecessary escape character: \.  no-useless-escape
 
 src\components\CustomerRegister.jsx
   Line 1:27:   'useEffect' is defined but never used  no-unused-vars
@@ -1387,15 +1515,15 @@ src\components\OrderTracking.jsx
 
 src\components\ProductCatalog.jsx
   Line 2:23:   'Link' is defined but never used                                                                                                          no-unused-vars
-  Line 23:22:  'setCategories' is assigned a value but never used                                                                                        no-unused-vars
-  Line 35:10:  'cartCount' is assigned a value but never used                                                                                            no-unused-vars
-  Line 43:6:   React Hook useEffect has a missing dependency: 'fetchProducts'. Either include it or remove the dependency array                          react-hooks/exhaustive-deps
-  Line 55:6:   React Hook useEffect has missing dependencies: 'fetchProducts' and 'pagination.page'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
-  Line 127:9:  'handleLogout' is assigned a value but never used                                                                                         no-unused-vars
-  Line 136:9:  'customer' is assigned a value but never used                                                                                             no-unused-vars
+  Line 25:22:  'setCategories' is assigned a value but never used                                                                                        no-unused-vars
+  Line 37:10:  'cartCount' is assigned a value but never used                                                                                            no-unused-vars
+  Line 45:6:   React Hook useEffect has a missing dependency: 'fetchProducts'. Either include it or remove the dependency array                          react-hooks/exhaustive-deps
+  Line 57:6:   React Hook useEffect has missing dependencies: 'fetchProducts' and 'pagination.page'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  Line 129:9:  'handleLogout' is assigned a value but never used                                                                                         no-unused-vars
+  Line 137:9:  'customer' is assigned a value but never used                                                                                             no-unused-vars
 
 src\components\ProductDetails.jsx
-  Line 25:6:  React Hook useEffect has a missing dependency: 'fetchProductDetails'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+  Line 27:6:  React Hook useEffect has a missing dependency: 'fetchProductDetails'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
 
 src\components\Reports.jsx
   Line 22:6:  React Hook useEffect has a missing dependency: 'fetchReports'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
@@ -1419,8 +1547,8 @@ To ignore, add // eslint-disable-next-line to the line before.
 
 File sizes after gzip:
 
-  215.37 kB  build\static\js\main.b2f571a0.js
-  11.92 kB   build\static\css\main.75ba70b5.css
+  215.63 kB  build\static\js\main.c1935104.js
+  11.93 kB   build\static\css\main.cb975161.css
   3.53 kB    build\static\js\735.60d9a66a.chunk.js
   2.4 kB     build\static\js\658.107db75e.chunk.js
   2.36 kB    build\static\js\736.c8114b82.chunk.js
@@ -1439,7 +1567,7 @@ Find out more about deployment here:
   https://cra.link/deployment
 
 [baseline-browser-mapping] The data in this module is over two months old.  To ensure accurate Baseline data, please update: `npm i baseline-browser-mapping@latest -D`
-(node:29440) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(node:45504) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
 (Use `node --trace-deprecation ...` to show where the warning was created)
 Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
   npx update-browserslist-db@latest
@@ -1455,92 +1583,55 @@ Browserslist: browsers data (caniuse-lite) is 12 months old. Please run:
 ### 6. Forbidden Patterns Audit
 **Status:** PASS (Exit: 0, Duration: 0.00s)
 ```
--- Direct axios/localStorage in components (25 found):
+-- Direct axios/localStorage in components (12 found):
 frontend/src/components/AdminPanel.jsx:70: localStorage.removeItem('token');
 frontend/src/components/AdminPanel.jsx:71: localStorage.removeItem('user');
 frontend/src/components/ChatWidgetV2.jsx:38: const token = localStorage.getItem('customerToken');
 frontend/src/components/ChatWidgetV2.jsx:39: const user = localStorage.getItem('customer'); // Changed from 'customerUser' to 'customer'
-frontend/src/components/Checkout.jsx:46: const customer = JSON.parse(localStorage.getItem('customer') || '{}');
-frontend/src/components/CustomerDashboard.jsx:19: const customer = JSON.parse(localStorage.getItem('customer') || '{}');
-frontend/src/components/CustomerDashboard.jsx:61: localStorage.removeItem('customerToken');
-frontend/src/components/CustomerDashboard.jsx:62: localStorage.removeItem('customer');
-frontend/src/components/CustomerLogin.jsx:64: localStorage.setItem('customerToken', response.data.token);
-frontend/src/components/CustomerLogin.jsx:65: localStorage.setItem('customer', JSON.stringify(response.data.customer));
 frontend/src/components/Dashboard.jsx:91: localStorage.removeItem('token');
 frontend/src/components/Dashboard.jsx:92: localStorage.removeItem('user');
-frontend/src/components/ProductCatalog.jsx:93: const token = localStorage.getItem('customerToken');
-frontend/src/components/ProductCatalog.jsx:130: localStorage.removeItem('customerToken');
-frontend/src/components/ProductCatalog.jsx:131: localStorage.removeItem('customer');
-frontend/src/components/ProductCatalog.jsx:136: const customer = JSON.parse(localStorage.getItem('customer') || '{}');
-frontend/src/components/ProductDetails.jsx:40: const token = localStorage.getItem('customerToken');
 frontend/src/components/Reports.jsx:48: localStorage.removeItem('token');
 frontend/src/components/Reports.jsx:49: localStorage.removeItem('user');
 frontend/src/components/SalesHistory.jsx:71: localStorage.removeItem('token');
 frontend/src/components/SalesHistory.jsx:72: localStorage.removeItem('user');
-frontend/src/components/common/CustomerNavbar.jsx:13: const token = localStorage.getItem('customerToken');
-frontend/src/components/common/CustomerNavbar.jsx:17: const stored = JSON.parse(localStorage.getItem('customer') || '{}');
-frontend/src/components/common/CustomerNavbar.jsx:26: if (localStorage.getItem('customerToken')) {
-frontend/src/components/common/CustomerNavbar.jsx:59: localStorage.removeItem('customerToken');
+frontend/src/components/common/StaffNavbar.jsx:80: localStorage.removeItem('token');
+frontend/src/components/common/StaffNavbar.jsx:81: localStorage.removeItem('user');
 
 -- Hardcoded localhost:5000 in frontend/src outside env.js (0 found):
 none
 
--- Raw error leak str(e)/str(exc) in routes (25 found):
-backend/routes/admin_routes.py:29: return jsonify({'message': 'Error retrieving users', 'error': str(e)}), 500
-backend/routes/admin_routes.py:49: return jsonify({'message': 'Error retrieving user', 'error': str(e)}), 500
-backend/routes/admin_routes.py:90: return jsonify({'message': 'Error creating user', 'error': str(e)}), 500
-backend/routes/admin_routes.py:127: return jsonify({'message': 'Error updating user', 'error': str(e)}), 500
-backend/routes/admin_routes.py:149: return jsonify({'message': 'Error deleting user', 'error': str(e)}), 500
-backend/routes/admin_routes.py:170: return jsonify({'message': 'Error retrieving roles', 'error': str(e)}), 500
-backend/routes/admin_routes.py:192: return jsonify({'message': 'Error retrieving companies', 'error': str(e)}), 500
-backend/routes/admin_routes.py:210: return jsonify({'message': 'Error retrieving company', 'error': str(e)}), 500
-backend/routes/admin_routes.py:242: return jsonify({'message': 'Error creating company', 'error': str(e)}), 500
-backend/routes/admin_routes.py:269: return jsonify({'message': 'Error updating company', 'error': str(e)}), 500
-backend/routes/admin_routes.py:287: return jsonify({'message': 'Error deleting company', 'error': str(e)}), 500
-backend/routes/chatbot_routes.py:152: return jsonify({'message': 'Error processing query', 'error': str(e)}), 500
-backend/routes/chatbot_routes.py:173: return jsonify({'message': 'Error retrieving knowledge base', 'error': str(e)}), 500
-backend/routes/chatbot_routes.py:192: return jsonify({'message': 'Error retrieving entry', 'error': str(e)}), 500
-backend/routes/chatbot_routes.py:227: return jsonify({'message': 'Error creating entry', 'error': str(e)}), 500
-backend/routes/chatbot_routes.py:255: return jsonify({'message': 'Error updating entry', 'error': str(e)}), 500
-backend/routes/chatbot_routes.py:272: return jsonify({'message': 'Error deleting entry', 'error': str(e)}), 500
-backend/routes/chatbot_routes.py:299: return jsonify({'message': 'Error retrieving logs', 'error': str(e)}), 500
-backend/routes/chatbot_routes_v2.py:420: 'error': str(e),
-backend/routes/chatbot_routes_v2.py:440: return jsonify({'message': 'Error updating context', 'error': str(e)}), 500
-backend/routes/chatbot_routes_v2.py:450: return jsonify({'message': 'Error clearing context', 'error': str(e)}), 500
-backend/routes/chatbot_training_routes.py:44: return jsonify({'message': 'Error processing feedback', 'error': str(e)}), 500
-backend/routes/chatbot_training_routes.py:54: return jsonify({'message': 'Error retrieving analytics', 'error': str(e)}), 500
-backend/routes/chatbot_training_routes.py:65: return jsonify({'message': 'Error retrieving intent accuracy', 'error': str(e)}), 500
-backend/routes/chatbot_training_routes.py:75: return jsonify({'message': 'Error retrieving drug recognition accuracy', 'error': str(e)}), 500
+-- Raw error leak str(e)/str(exc) in routes (0 found):
+none
 
 -- Bare except in routes (0 found):
 none
 
 -- Direct SQLAlchemy (.query./db.session) in routes (25 found):
-backend/routes/admin_routes.py:16: users = User.query.all()
-backend/routes/admin_routes.py:37: user = User.query.get(id)
-backend/routes/admin_routes.py:66: if User.query.filter_by(username=data['username']).first():
-backend/routes/admin_routes.py:70: role = Role.query.get(data['role_id'])
-backend/routes/admin_routes.py:81: db.session.add(new_user)
-backend/routes/admin_routes.py:82: db.session.commit()
-backend/routes/admin_routes.py:89: db.session.rollback()
-backend/routes/admin_routes.py:98: user = User.query.get(id)
-backend/routes/admin_routes.py:107: existing_user = User.query.filter_by(username=data['username']).first()
-backend/routes/admin_routes.py:114: role = Role.query.get(data['role_id'])
-backend/routes/admin_routes.py:122: db.session.commit()
-backend/routes/admin_routes.py:126: db.session.rollback()
-backend/routes/admin_routes.py:135: user = User.query.get(id)
-backend/routes/admin_routes.py:143: db.session.delete(user)
-backend/routes/admin_routes.py:144: db.session.commit()
-backend/routes/admin_routes.py:148: db.session.rollback()
-backend/routes/admin_routes.py:159: roles = Role.query.all()
-backend/routes/admin_routes.py:179: companies = Company.query.all()
-backend/routes/admin_routes.py:199: company = Company.query.get(id)
-backend/routes/admin_routes.py:233: db.session.add(new_company)
-backend/routes/admin_routes.py:234: db.session.commit()
-backend/routes/admin_routes.py:241: db.session.rollback()
-backend/routes/admin_routes.py:250: company = Company.query.get(id)
-backend/routes/admin_routes.py:264: db.session.commit()
-backend/routes/admin_routes.py:268: db.session.rollback()
+backend/routes/chatbot_routes.py:47: all_drugs = ChatbotKB.query.all()
+backend/routes/chatbot_routes.py:74: db.session.add(chat_log)
+backend/routes/chatbot_routes.py:75: db.session.commit()
+backend/routes/chatbot_routes.py:87: db.session.commit()
+backend/routes/chatbot_routes.py:97: drug_entry = ChatbotKB.query.filter(
+backend/routes/chatbot_routes.py:106: drug_entry = ChatbotKB.query.filter(
+backend/routes/chatbot_routes.py:113: db.session.commit()
+backend/routes/chatbot_routes.py:137: db.session.commit()
+backend/routes/chatbot_routes.py:154: db.session.rollback()
+backend/routes/chatbot_routes.py:162: entries = ChatbotKB.query.all()
+backend/routes/chatbot_routes.py:183: entry = ChatbotKB.query.get(id)
+backend/routes/chatbot_routes.py:211: if ChatbotKB.query.filter_by(drug_id=data['drug_id']).first():
+backend/routes/chatbot_routes.py:221: db.session.add(new_entry)
+backend/routes/chatbot_routes.py:222: db.session.commit()
+backend/routes/chatbot_routes.py:229: db.session.rollback()
+backend/routes/chatbot_routes.py:237: entry = ChatbotKB.query.get(id)
+backend/routes/chatbot_routes.py:253: db.session.commit()
+backend/routes/chatbot_routes.py:257: db.session.rollback()
+backend/routes/chatbot_routes.py:265: entry = ChatbotKB.query.get(id)
+backend/routes/chatbot_routes.py:269: db.session.delete(entry)
+backend/routes/chatbot_routes.py:270: db.session.commit()
+backend/routes/chatbot_routes.py:274: db.session.rollback()
+backend/routes/chatbot_routes.py:285: logs = ChatbotLog.query.order_by(ChatbotLog.timestamp.desc()).limit(limit).all()
+backend/routes/chatbot_routes_v2.py:408: db.session.add(chat_log)
+backend/routes/chatbot_routes_v2.py:409: db.session.commit()
 ```
 
 ---
