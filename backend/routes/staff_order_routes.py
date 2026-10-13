@@ -39,9 +39,7 @@ def get_online_order_detail(current_user, order_id):
 @token_required
 def view_prescription(current_user, order_id):
     """View uploaded prescription file with multi-page support"""
-    order = Order.query.get(order_id)
-    if not order:
-        raise NotFoundError('Order not found')
+    order = OrderService.get_order_model(order_id)
 
     paths = order.prescription_file_paths
     if not paths:

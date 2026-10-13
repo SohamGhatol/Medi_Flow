@@ -1,8 +1,8 @@
-from flask import Blueprint, request, jsonify
-from models.user import User, db
-from auth.decorators import token_required, role_required
-from auth.jwt_utils import encode_token
-from errors import ValidationError, AuthenticationError, ConflictError
+from flask import Blueprint, request
+from services.auth_service import AuthService
+from services.admin_service import AdminService
+from auth.decorators import token_required
+from utils.responses import ok, created
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -10,65 +10,26 @@ auth_bp = Blueprint('auth', __name__)
 @auth_bp.route('/login', methods=['POST'])
 def login():
     """User login endpoint"""
-    data = request.get_json(silent=True)
-    
-    if not data or not data.get('username') or not data.get('password'):
-        raise ValidationError('Username and password required!')
-    
-    user = User.query.filter_by(username=data['username']).first()
-    
-    if not user or not user.check_password(data['password']):
-        raise AuthenticationError('Invalid credentials!')
-    
-    # Generate token using unified JWT utility
-    token = encode_token({
-        'user_id': user.user_id,
-        'username': user.username,
-        'role': user.role.role_name
-    }, 'STAFF_JWT_SECRET_KEY')
-    
-    return jsonify({
-        'token': token,
-        'user': {
-            'user_id': user.user_id,
-            'username': user.username,
-            'role': user.role.role_name
-        }
-    }), 200
+    data = request.get_json(silent=True) or {}
+    res = AuthService.authenticate_staff(data.get('username'), data.get('password'))
+    return ok(res)
 
 
 @auth_bp.route('/register', methods=['POST'])
 def register():
     """User registration endpoint (admin only)"""
-    data = request.get_json(silent=True)
-    
-    if not data or not data.get('username') or not data.get('password') or not data.get('role_id'):
-        raise ValidationError('Username, password, and role_id required!')
-    
-    # Check if user already exists
-    if User.query.filter_by(username=data['username']).first():
-        raise ConflictError('Username already exists!')
-    
-    # Create new user
-    new_user = User(
-        username=data['username'],
-        role_id=data['role_id']
-    )
-    new_user.set_password(data['password'])
-    
-    db.session.add(new_user)
-    db.session.commit()
-    
-    return jsonify({'message': 'User created successfully!'}), 201
+    data = request.get_json(silent=True) or {}
+    res = AdminService.create_user(data)
+    return created(res)
 
 
 @auth_bp.route('/profile', methods=['GET'])
 @token_required
 def profile(current_user):
     """Get user profile"""
-    return jsonify({
+    return ok({
         'user_id': current_user.user_id,
         'username': current_user.username,
-        'role': current_user.role.role_name,
-        'created_at': current_user.created_at.isoformat() if hasattr(current_user.created_at, 'isoformat') else str(current_user.created_at)
-    }), 200
+        'role': current_user.role.role_name if current_user.role else 'Staff',
+        'created_at': current_user.created_at.isoformat() if current_user.created_at else None
+    })

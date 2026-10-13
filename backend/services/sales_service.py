@@ -133,8 +133,14 @@ class SalesService:
 
     @classmethod
     def get_sale(cls, sale_id: int) -> dict:
+        sale = cls.get_sale_model(sale_id)
+        return cls._format_sale_dict(sale)
+
+    @classmethod
+    def get_sale_model(cls, sale_id: int) -> Sale:
         sale = Sale.query.get(sale_id)
         if not sale:
             raise NotFoundError('Sale not found')
-        return cls._format_sale_dict(sale)
+        return sale
+
 

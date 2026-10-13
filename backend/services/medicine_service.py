@@ -318,3 +318,196 @@ class MedicineService:
             'min_stock': med.min_stock,
             'reorder_needed': med.quantity <= med.min_stock
         } for med in medicines]
+
+    @classmethod
+    def get_catalog_products(cls, filters: dict) -> dict:
+        search = filters.get('search', '')
+        product_type = filters.get('type')
+        category = filters.get('category')
+        company_id = filters.get('company')
+        min_price = filters.get('min_price')
+        max_price = filters.get('max_price')
+        sort_by = filters.get('sort', 'name')
+        page = filters.get('page', 1)
+        per_page = filters.get('per_page', 20)
+
+        query = Medicine.query.join(Company).filter(
+            Medicine.quantity > 0,
+            Medicine.exp_date > datetime.now().date()
+        )
+
+        if search:
+            query = query.filter(
+                db.or_(
+                    Medicine.name.ilike(f'%{search}%'),
+                    Medicine.generic_name.ilike(f'%{search}%'),
+                    Company.name.ilike(f'%{search}%'),
+                    Medicine.description.ilike(f'%{search}%')
+                )
+            )
+
+        if product_type and product_type in ['OTC', 'Rx']:
+            query = query.filter(Medicine.product_type == product_type)
+
+        if category:
+            query = query.filter(Medicine.category == category)
+
+        if company_id:
+            query = query.filter(Medicine.company_id == company_id)
+
+        if min_price is not None:
+            query = query.filter(Medicine.price >= min_price)
+
+        if max_price is not None:
+            query = query.filter(Medicine.price <= max_price)
+
+        if sort_by == 'price_asc':
+            query = query.order_by(Medicine.price.asc())
+        elif sort_by == 'price_desc':
+            query = query.order_by(Medicine.price.desc())
+        else:
+            query = query.order_by(Medicine.name.asc())
+
+        pagination = query.paginate(page=page, per_page=per_page, error_out=False)
+        medicines = pagination.items
+
+        result = [
+            {
+                'medicine_id': med.medicine_id,
+                'name': med.name,
+                'generic_name': med.generic_name,
+                'category': med.category,
+                'dosage_form': med.dosage_form,
+                'strength': med.strength,
+                'company': med.company.name if med.company else '',
+                'company_id': med.company_id,
+                'price': float(med.price or 0),
+                'product_type': med.product_type,
+                'description': med.description,
+                'image_url': med.image_url,
+                'in_stock': med.quantity > 0,
+                'available_quantity': med.quantity if med.quantity <= 100 else 100,
+                'requires_prescription': med.product_type == 'Rx'
+            }
+            for med in medicines
+        ]
+
+        return {
+            'products': result,
+            'pagination': {
+                'page': page,
+                'per_page': per_page,
+                'total': pagination.total,
+                'pages': pagination.pages,
+                'has_next': pagination.has_next,
+                'has_prev': pagination.has_prev
+            }
+        }
+
+    @classmethod
+    def get_catalog_product(cls, medicine_id: int) -> dict:
+        med = Medicine.query.get(medicine_id)
+        if not med:
+            raise NotFoundError('Product not found')
+
+        return {
+            'medicine_id': med.medicine_id,
+            'name': med.name,
+            'generic_name': med.generic_name,
+            'category': med.category,
+            'dosage_form': med.dosage_form,
+            'strength': med.strength,
+            'company': med.company.name if med.company else '',
+            'company_id': med.company_id,
+            'price': float(med.price or 0),
+            'product_type': med.product_type,
+            'description': med.description,
+            'image_url': med.image_url,
+            'in_stock': med.quantity > 0,
+            'available_quantity': med.quantity,
+            'requires_prescription': med.product_type == 'Rx'
+        }
+
+    @classmethod
+    def get_featured_catalog_products(cls, limit: int = 8) -> list[dict]:
+        medicines = Medicine.query.join(Company).filter(
+            Medicine.quantity > 0,
+            Medicine.exp_date > datetime.now().date()
+        ).order_by(Medicine.medicine_id.desc()).limit(limit).all()
+
+        return [
+            {
+                'medicine_id': med.medicine_id,
+                'name': med.name,
+                'generic_name': med.generic_name,
+                'category': med.category,
+                'dosage_form': med.dosage_form,
+                'strength': med.strength,
+                'company': med.company.name if med.company else '',
+                'company_id': med.company_id,
+                'price': float(med.price or 0),
+                'product_type': med.product_type,
+                'description': med.description,
+                'image_url': med.image_url,
+                'in_stock': med.quantity > 0,
+                'available_quantity': med.quantity if med.quantity <= 100 else 100,
+                'requires_prescription': med.product_type == 'Rx'
+            }
+            for med in medicines
+        ]
+
+    @classmethod
+    def get_catalog_categories(cls) -> list[dict]:
+        categories = db.session.query(
+            Medicine.category,
+            db.func.count(Medicine.medicine_id).label('count')
+        ).filter(
+            Medicine.category.isnot(None),
+            Medicine.quantity > 0,
+            Medicine.exp_date > datetime.now().date()
+        ).group_by(Medicine.category).all()
+
+        return [{'name': cat, 'count': count} for cat, count in categories if cat]
+
+    @classmethod
+    def get_search_suggestions(cls, query_str: str, limit: int = 5) -> list[dict]:
+        if not query_str:
+            return []
+        medicines = Medicine.query.filter(
+            Medicine.name.ilike(f'%{query_str}%'),
+            Medicine.quantity > 0,
+            Medicine.exp_date > datetime.now().date()
+        ).limit(limit).all()
+
+        return [
+            {
+                'medicine_id': m.medicine_id,
+                'name': m.name,
+                'category': m.category,
+                'price': float(m.price or 0)
+            }
+            for m in medicines
+        ]
+
+    @classmethod
+    def check_availability(cls, items: list[dict]) -> dict:
+        results = []
+        all_available = True
+        for item in items:
+            med = Medicine.query.get(item.get('medicine_id'))
+            if not med:
+                results.append({'medicine_id': item.get('medicine_id'), 'available': False, 'message': 'Medicine not found'})
+                all_available = False
+                continue
+            requested_qty = item.get('quantity', 1)
+            available = med.quantity >= requested_qty and (not med.exp_date or med.exp_date > datetime.now().date())
+            if not available:
+                all_available = False
+            results.append({
+                'medicine_id': med.medicine_id,
+                'name': med.name,
+                'available': available,
+                'available_quantity': med.quantity
+            })
+        return {'all_available': all_available, 'items': results}
+

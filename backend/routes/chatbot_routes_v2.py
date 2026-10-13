@@ -417,7 +417,7 @@ def chatbot_query_v2():
         logger.error("Chatbot error: %s", e, exc_info=True)
         return jsonify({
             'message': 'Error processing query',
-            'error': str(e),
+            'error': 'Internal processing error',
             'answer': "I encountered an error. Please try again or contact support."
         }), 500
 
@@ -426,7 +426,7 @@ def chatbot_query_v2():
 def update_context():
     """Update conversation context (for maintaining state)"""
     try:
-        data = request.get_json()
+        data = request.get_json() or {}
         key = data.get('key')
         value = data.get('value')
         
@@ -437,7 +437,8 @@ def update_context():
         return jsonify({'message': 'Key and value required'}), 400
         
     except Exception as e:
-        return jsonify({'message': 'Error updating context', 'error': str(e)}), 500
+        logger.error("Context update error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error updating context', 'error': 'Internal server error'}), 500
 
 
 @chatbot_v2_bp.route('/context', methods=['DELETE'])
@@ -447,4 +448,6 @@ def clear_context():
         chatbot_engine.clear_context()
         return jsonify({'message': 'Context cleared'}), 200
     except Exception as e:
-        return jsonify({'message': 'Error clearing context', 'error': str(e)}), 500
+        logger.error("Context clear error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error clearing context', 'error': 'Internal server error'}), 500
+

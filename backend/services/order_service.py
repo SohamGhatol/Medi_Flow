@@ -402,8 +402,15 @@ class OrderService:
         }
 
     @classmethod
-    def get_order_detail_for_staff(cls, order_id: int) -> dict:
+    def get_order_model(cls, order_id: int) -> Order:
         order = Order.query.get(order_id)
+        if not order:
+            raise NotFoundError('Order not found')
+        return order
+
+    @classmethod
+    def get_order_detail_for_staff(cls, order_id: int) -> dict:
+        order = cls.get_order_model(order_id)
         if not order:
             raise NotFoundError('Order not found')
 

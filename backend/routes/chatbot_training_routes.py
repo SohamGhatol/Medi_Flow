@@ -2,9 +2,12 @@
 Routes for chatbot training, feedback, and analytics
 """
 
+import logging
 from flask import Blueprint, request, jsonify
-from routes.auth_routes import token_required
+from auth.decorators import token_required
 from chatbot.training_system import ChatbotTrainingSystem
+
+logger = logging.getLogger(__name__)
 
 training_bp = Blueprint('chatbot_training', __name__)
 
@@ -24,24 +27,16 @@ def submit_feedback():
         feedback_type = data['feedback_type']
         feedback_data = data.get('feedback_data', {})
         
-        # Valid feedback types
-        valid_types = ['rating', 'intent_correction', 'drug_correction', 'helpful', 'not_helpful']
-        if feedback_type not in valid_types:
-            return jsonify({'message': f'Invalid feedback_type. Must be one of: {", ".join(valid_types)}'}), 400
-        
-        # Record feedback
         success = training_system.record_feedback(log_id, feedback_type, feedback_data)
         
         if success:
-            return jsonify({
-                'message': 'Feedback recorded successfully',
-                'log_id': log_id
-            }), 200
+            return jsonify({'message': 'Feedback recorded successfully'}), 200
         else:
             return jsonify({'message': 'Error recording feedback'}), 500
             
     except Exception as e:
-        return jsonify({'message': 'Error processing feedback', 'error': str(e)}), 500
+        logger.error("Feedback error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error processing feedback', 'error': 'Internal server error'}), 500
 
 @training_bp.route('/analytics', methods=['GET'])
 @token_required
@@ -51,7 +46,8 @@ def get_analytics(current_user):
         insights = training_system.get_training_insights()
         return jsonify(insights), 200
     except Exception as e:
-        return jsonify({'message': 'Error retrieving analytics', 'error': str(e)}), 500
+        logger.error("Analytics error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error retrieving analytics', 'error': 'Internal server error'}), 500
 
 @training_bp.route('/analytics/intent-accuracy', methods=['GET'])
 @token_required
@@ -62,7 +58,8 @@ def get_intent_accuracy(current_user):
         accuracy = training_system.get_intent_accuracy(intent)
         return jsonify(accuracy), 200
     except Exception as e:
-        return jsonify({'message': 'Error retrieving intent accuracy', 'error': str(e)}), 500
+        logger.error("Intent accuracy error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error retrieving intent accuracy', 'error': 'Internal server error'}), 500
 
 @training_bp.route('/analytics/drug-recognition', methods=['GET'])
 @token_required
@@ -72,7 +69,8 @@ def get_drug_recognition_accuracy(current_user):
         accuracy = training_system.get_drug_recognition_accuracy()
         return jsonify(accuracy), 200
     except Exception as e:
-        return jsonify({'message': 'Error retrieving drug recognition accuracy', 'error': str(e)}), 500
+        logger.error("Drug recognition accuracy error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error retrieving drug recognition accuracy', 'error': 'Internal server error'}), 500
 
 @training_bp.route('/analytics/ratings', methods=['GET'])
 @token_required
@@ -87,7 +85,8 @@ def get_average_ratings(current_user):
             'average_rating': avg_rating
         }), 200
     except Exception as e:
-        return jsonify({'message': 'Error retrieving ratings', 'error': str(e)}), 500
+        logger.error("Ratings error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error retrieving ratings', 'error': 'Internal server error'}), 500
 
 @training_bp.route('/export', methods=['GET'])
 @token_required
@@ -100,7 +99,8 @@ def export_training_data(current_user):
             'filepath': filepath
         }), 200
     except Exception as e:
-        return jsonify({'message': 'Error exporting training data', 'error': str(e)}), 500
+        logger.error("Export error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error exporting training data', 'error': 'Internal server error'}), 500
 
 @training_bp.route('/import', methods=['POST'])
 @token_required
@@ -121,7 +121,8 @@ def import_training_data(current_user):
             return jsonify({'message': 'Error importing training data'}), 500
             
     except Exception as e:
-        return jsonify({'message': 'Error importing training data', 'error': str(e)}), 500
+        logger.error("Import error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error importing training data', 'error': 'Internal server error'}), 500
 
 
 @training_bp.route('/retrain', methods=['POST'])
@@ -135,5 +136,5 @@ def retrain_model(current_user):
             'details': result
         }), 200
     except Exception as e:
-        return jsonify({'message': 'Error retraining model', 'error': str(e)}), 500
-
+        logger.error("Retrain error: %s", e, exc_info=True)
+        return jsonify({'message': 'Error retraining model', 'error': 'Internal server error'}), 500

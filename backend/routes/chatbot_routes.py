@@ -1,6 +1,7 @@
+import logging
 from flask import Blueprint, request, jsonify
 from models.chatbot_kb import ChatbotKB, ChatbotLog, db
-from routes.auth_routes import token_required
+from auth.decorators import token_required
 from datetime import datetime
 import json
 
@@ -8,6 +9,8 @@ import json
 from chatbot.nlp_engine import MedicalNLPEngine
 from chatbot.inference_engine import MedicalInferenceEngine
 from chatbot.training_system import ChatbotTrainingSystem, ConversationContext
+
+logger = logging.getLogger(__name__)
 
 chatbot_bp = Blueprint('chatbot', __name__)
 
@@ -149,7 +152,7 @@ def chatbot_query():
         }), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': 'Error processing query', 'error': str(e)}), 500
+        return jsonify({'message': 'Error processing query', 'error': 'Internal server error'}), 500
 
 @chatbot_bp.route('/kb', methods=['GET'])
 @token_required
@@ -170,7 +173,7 @@ def get_knowledge_base(current_user):
         
         return jsonify(result), 200
     except Exception as e:
-        return jsonify({'message': 'Error retrieving knowledge base', 'error': str(e)}), 500
+        return jsonify({'message': 'Error retrieving knowledge base', 'error': 'Internal server error'}), 500
 
 @chatbot_bp.route('/kb/<int:id>', methods=['GET'])
 @token_required
@@ -189,7 +192,7 @@ def get_kb_entry(current_user, id):
             'last_updated': entry.last_updated.isoformat()
         }), 200
     except Exception as e:
-        return jsonify({'message': 'Error retrieving entry', 'error': str(e)}), 500
+        return jsonify({'message': 'Error retrieving entry', 'error': 'Internal server error'}), 500
 
 @chatbot_bp.route('/kb', methods=['POST'])
 @token_required
@@ -224,7 +227,7 @@ def create_kb_entry(current_user):
         }), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': 'Error creating entry', 'error': str(e)}), 500
+        return jsonify({'message': 'Error creating entry', 'error': 'Internal server error'}), 500
 
 @chatbot_bp.route('/kb/<int:id>', methods=['PUT'])
 @token_required
@@ -252,7 +255,7 @@ def update_kb_entry(current_user, id):
         return jsonify({'message': 'Entry updated successfully'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': 'Error updating entry', 'error': str(e)}), 500
+        return jsonify({'message': 'Error updating entry', 'error': 'Internal server error'}), 500
 
 @chatbot_bp.route('/kb/<int:id>', methods=['DELETE'])
 @token_required
@@ -269,7 +272,7 @@ def delete_kb_entry(current_user, id):
         return jsonify({'message': 'Entry deleted successfully'}), 200
     except Exception as e:
         db.session.rollback()
-        return jsonify({'message': 'Error deleting entry', 'error': str(e)}), 500
+        return jsonify({'message': 'Error deleting entry', 'error': 'Internal server error'}), 500
 
 @chatbot_bp.route('/logs', methods=['GET'])
 @token_required

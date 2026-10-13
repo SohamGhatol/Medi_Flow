@@ -70,9 +70,7 @@ def get_sale(current_user, id):
 @token_required
 def generate_invoice(current_user, id):
     """Generate PDF invoice for a sale"""
-    sale = Sale.query.get(id)
-    if not sale:
-        raise NotFoundError('Sale not found')
+    sale = SalesService.get_sale_model(id)
 
     pdf_base64 = InvoiceService.generate_base64_invoice(sale)
     return jsonify({

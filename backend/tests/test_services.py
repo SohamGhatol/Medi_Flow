@@ -738,5 +738,55 @@ def test_old_data_migration_and_backfill_invariance(app):
         assert abs(total_subtotal - float(s.total or 0.0)) < 0.01
 
 
+def test_admin_service_crud_lifecycle(app):
+    from services.admin_service import AdminService
+    from models.user import Role, db
+
+    role = Role.query.first()
+    if not role:
+        role = Role(role_name="Admin")
+        db.session.add(role)
+        db.session.commit()
+
+    roles = AdminService.get_roles()
+    assert len(roles) >= 1
+
+    # Company lifecycle
+    comp_res = AdminService.create_company({"name": "Admin Test Pharma", "contact": "9999", "address": "Test"})
+    assert comp_res["company_id"] is not None
+    comp = AdminService.get_company(comp_res["company_id"])
+    assert comp["name"] == "Admin Test Pharma"
+    AdminService.update_company(comp_res["company_id"], {"name": "Admin Test Pharma Updated"})
+    comp_updated = AdminService.get_company(comp_res["company_id"])
+    assert comp_updated["name"] == "Admin Test Pharma Updated"
+    AdminService.delete_company(comp_res["company_id"])
+
+
+def test_auth_service_authenticate_staff(app):
+    from services.auth_service import AuthService
+    from models.user import User
+
+    admin_user = User.query.filter_by(username="admin").first()
+    if admin_user:
+        res = AuthService.authenticate_staff("admin", "admin123")
+        assert "token" in res
+        assert res["user"]["username"] == "admin"
+
+
+def test_medicine_service_catalog_queries(app):
+    from services.medicine_service import MedicineService
+
+    catalog = MedicineService.get_catalog_products({"page": 1, "per_page": 5})
+    assert "products" in catalog
+    assert "pagination" in catalog
+
+    cats = MedicineService.get_catalog_categories()
+    assert isinstance(cats, list)
+
+    featured = MedicineService.get_featured_catalog_products(limit=4)
+    assert isinstance(featured, list)
+
+
+
 
 
