@@ -26,6 +26,7 @@ import OrderConfirmation from './components/OrderConfirmation';
 import CustomerDashboard from './components/CustomerDashboard';
 import OrderDetails from './components/OrderDetails';
 import OrderTracking from './components/OrderTracking';
+import NotFound from './components/common/NotFound';
 
 // Shared
 import ChatWidgetV2 from './components/ChatWidgetV2';
@@ -92,7 +93,7 @@ function App() {
                   <Route path="/shop" element={<ProductCatalog />} />
                   <Route path="/product/:id" element={<ProductDetails />} />
 
-                  {/* Protected Customer Routes */}
+                    {/* Protected Customer Routes */}
                   <Route element={<CustomerRoute />}>
                     <Route path="/cart" element={<ShoppingCart />} />
                     <Route path="/checkout" element={<Checkout />} />
@@ -101,6 +102,9 @@ function App() {
                     <Route path="/customer/orders/:orderId" element={<OrderDetails />} />
                     <Route path="/customer/orders/:orderId/track" element={<OrderTracking />} />
                   </Route>
+
+                  {/* 404 Catch-All Route */}
+                  <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
               <ChatWidgetV2 />
