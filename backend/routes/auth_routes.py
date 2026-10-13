@@ -1,13 +1,15 @@
 from flask import Blueprint, request
 from services.auth_service import AuthService
 from services.admin_service import AdminService
-from auth.decorators import token_required
+from auth.decorators import token_required, role_required
+from extensions import limiter
 from utils.responses import ok, created
 
 auth_bp = Blueprint('auth', __name__)
 
 
 @auth_bp.route('/login', methods=['POST'])
+@limiter.limit("5 per minute")
 def login():
     """User login endpoint"""
     data = request.get_json(silent=True) or {}
@@ -16,8 +18,11 @@ def login():
 
 
 @auth_bp.route('/register', methods=['POST'])
-def register():
+@token_required
+@role_required('Admin')
+def register(current_user):
     """User registration endpoint (admin only)"""
+    _ = current_user
     data = request.get_json(silent=True) or {}
     res = AdminService.create_user(data)
     return created(res)

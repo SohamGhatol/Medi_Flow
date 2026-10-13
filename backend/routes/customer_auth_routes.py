@@ -1,9 +1,13 @@
 from flask import Blueprint, request, jsonify
+import logging
 from auth.decorators import customer_token_required
 from services.customer_service import CustomerService
+from services.notification_service import notifier
+from extensions import limiter
 from utils.responses import ok, created
 from errors import ValidationError
 
+logger = logging.getLogger(__name__)
 customer_auth_bp = Blueprint('customer_auth', __name__)
 
 
@@ -19,6 +23,7 @@ def register():
 
 
 @customer_auth_bp.route('/login', methods=['POST'])
+@limiter.limit("5 per minute")
 def login():
     """Customer login"""
     data = request.get_json() or {}
@@ -83,17 +88,21 @@ def change_password(current_customer):
 
 @customer_auth_bp.route('/forgot-password', methods=['POST'])
 def forgot_password():
-    """Forgot password"""
+    """Forgot password - send instructions without token leakage"""
     data = request.get_json() or {}
-    reset_token = CustomerService.generate_reset_token(data.get('email'))
-    if not reset_token:
-        return jsonify({'message': 'If email exists, reset link will be sent'}), 200
+    email = data.get('email')
+    reset_token = CustomerService.generate_reset_token(email)
+    if reset_token:
+        try:
+            notifier.send_email(
+                to=email,
+                subject="Medi-Flow Systems - Password Reset Token",
+                body=f"Your password reset token is: {reset_token}\nThis token expires in 30 minutes."
+            )
+        except Exception as exc:
+            logger.warning("Could not send password reset notification: %s", exc)
 
-    return jsonify({
-        'message': 'Password reset token generated',
-        'reset_token': reset_token,
-        'note': 'In production, this would be sent via email'
-    }), 200
+    return jsonify({'message': 'If an account exists with this email, password reset instructions have been sent.'}), 200
 
 
 @customer_auth_bp.route('/reset-password', methods=['POST'])

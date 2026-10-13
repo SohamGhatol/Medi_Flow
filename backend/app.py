@@ -23,6 +23,8 @@ def create_app(config_object=None):
     # Initialize extensions
     db.init_app(app)
     migrate.init_app(app, db)
+    from extensions import limiter
+    limiter.init_app(app)
 
     # Configure CORS from config (no more hardcoded origins)
     cors_origins = app.config.get("CORS_ORIGINS", ["http://localhost:3000"])

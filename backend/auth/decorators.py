@@ -19,11 +19,18 @@ def token_required(fn):
 
 def role_required(*roles):
     """Staff role authorization decorator."""
+    allowed = set()
+    for r in roles:
+        if isinstance(r, (list, tuple, set)):
+            allowed.update(r)
+        else:
+            allowed.add(r)
+
     def decorator(fn):
         @wraps(fn)
         def wrapper(current_user, *args, **kwargs):
             role_name = getattr(getattr(current_user, "role", None), "role_name", getattr(current_user, "role", None))
-            if role_name not in roles:
+            if role_name not in allowed:
                 raise PermissionDeniedError("Insufficient role")
             return fn(current_user, *args, **kwargs)
         return wrapper

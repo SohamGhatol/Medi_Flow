@@ -894,6 +894,58 @@ def test_upload_validation_security(tmp_path):
     assert os.path.exists(os.path.join(dest_dir, pdf_name))
 
 
+def test_auth_hardening_staff_register_and_forgot_password(client, app):
+    from auth.jwt_utils import generate_staff_token
+    from models.user import Role, User
+
+    admin_role = Role.query.filter_by(role_name="Admin").first()
+    if not admin_role:
+        admin_role = Role(role_name="Admin")
+        db.session.add(admin_role)
+    staff_role = Role.query.filter_by(role_name="Staff").first()
+    if not staff_role:
+        staff_role = Role(role_name="Staff")
+        db.session.add(staff_role)
+    db.session.commit()
+
+    admin_user = User(username="admin_security_test", role_id=admin_role.role_id)
+    admin_user.set_password("AdminPass123!")
+    staff_user = User(username="staff_security_test", role_id=staff_role.role_id)
+    staff_user.set_password("StaffPass123!")
+    db.session.add_all([admin_user, staff_user])
+    db.session.commit()
+
+    admin_token = generate_staff_token({"user_id": admin_user.user_id, "username": admin_user.username, "role": "Admin"})
+    staff_token = generate_staff_token({"user_id": staff_user.user_id, "username": staff_user.username, "role": "Staff"})
+
+    # 1. Unauthenticated staff register -> 401
+    resp_unauth = client.post("/api/auth/register", json={"username": "newuser", "password": "UserPass123!", "role": "Staff"})
+    assert resp_unauth.status_code == 401
+
+    # 2. Staff user registering staff -> 403 Forbidden
+    resp_staff = client.post(
+        "/api/auth/register",
+        headers={"Authorization": f"Bearer {staff_token}"},
+        json={"username": "newuser_forbidden", "password": "UserPass123!", "role": "Staff"}
+    )
+    assert resp_staff.status_code == 403
+
+    # 3. Admin user registering staff -> 201 Created
+    resp_admin = client.post(
+        "/api/auth/register",
+        headers={"Authorization": f"Bearer {admin_token}"},
+        json={"username": "newuser_allowed", "password": "UserPass123!", "role_id": staff_role.role_id}
+    )
+    assert resp_admin.status_code == 201
+
+    # 4. Forgot password must never leak reset token in HTTP response
+    resp_forgot = client.post("/api/customer/forgot-password", json={"email": "custa@example.com"})
+    assert resp_forgot.status_code == 200
+    json_data = resp_forgot.get_json()
+    assert "reset_token" not in json_data
+    assert "password reset" in json_data.get("message", "").lower()
+
+
 
 
 
