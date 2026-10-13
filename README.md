@@ -27,20 +27,52 @@ This project serves as an integrated submission for:
 
 The system features modern UI/UX design, dual authentication systems, and real-time data processing.
 
-## 🚀 Quick Start
+## 🚀 Quick Start & Production Setup
 
+### 1. Prerequisites
+- **Python**: 3.10 or 3.11
+- **Node.js**: 18+ (LTS)
+- **PostgreSQL**: 14+ (Local or Docker)
+- **Tesseract OCR** (optional, for prescription digitization)
+
+### 2. Backend Setup
 ```bash
-# Backend
 cd backend
 python -m venv venv
-venv\Scripts\activate  # Windows
+# Windows: venv\Scripts\activate | Linux/macOS: source venv/bin/activate
 pip install -r requirements.txt
-python app.py
 
-# Frontend (new terminal)
+# Configure environment variables
+cp .env.example .env
+# Edit .env and verify DATABASE_URL, SECRET_KEY, STAFF_JWT_SECRET_KEY
+
+# Run migrations and seed data
+flask db upgrade
+python init_db.py
+python seed_pharmacy_catalog.py
+
+# Start backend dev server (port 5000)
+python app.py
+```
+
+### 3. Frontend Setup
+```bash
 cd frontend
-npm install
+npm ci
+cp .env.example .env
 npm start
+```
+
+### 4. Verification & Testing
+```bash
+# Run complete verification suite (migrations, unit tests, linters, load simulation)
+python scripts/verify_all.py
+
+# Backend Pytest suite with coverage
+cd backend && pytest tests/ --cov=services --cov=routes --cov=auth --cov-report=term-missing
+
+# Frontend Jest unit test suite
+cd frontend && npm test -- --watchAll=false
 ```
 
 **Default Credentials:**
@@ -626,6 +658,86 @@ Bot:
 - ✅ **Error Handling** - Comprehensive error management
 - ✅ **Documentation** - Well-documented codebase with multiple guides
 
+
+
+---
+
+## 💾 Database Operations & Maintenance
+
+### 1. Database Migrations
+Medi-Flow uses Flask-Migrate (Alembic) with zero-downtime, idempotent schema revisions.
+```bash
+cd backend
+
+# View current migration heads
+flask db heads
+
+# Apply all pending migrations
+flask db upgrade
+
+# Roll back the most recent migration
+flask db downgrade -1
+
+# Verify schema invariance (check for unmigrated models)
+flask db check
+```
+
+### 2. Backup Procedure (`pg_dump`)
+To take a complete, transactional snapshot of the database prior to major maintenance or schema migrations:
+```bash
+# Compressed custom format dump
+pg_dump -h localhost -U postgres -d msms_db -F c -b -v -f msms_backup_$(date +%Y%m%d).dump
+
+# Plain SQL backup
+pg_dump -h localhost -U postgres -d msms_db -F p -v -f msms_backup_$(date +%Y%m%d).sql
+```
+
+### 3. Restore Procedure (`pg_restore`)
+To restore from a backup snapshot:
+```bash
+# Restore into existing database with clean/recreate
+pg_restore -h localhost -U postgres -d msms_db -v -c msms_backup_YYYYMMDD.dump
+
+# Or restore into a fresh verification database
+createdb -h localhost -U postgres msms_restore_test
+pg_restore -h localhost -U postgres -d msms_restore_test -v msms_backup_YYYYMMDD.dump
+```
+
+---
+
+## 🎬 End-to-End Demonstration Script
+
+Follow these steps to demonstrate the core end-to-end capabilities of Medi-Flow:
+
+### Flow 1: Point-of-Sale (POS) Multi-Item Sale & PDF Invoice
+1. Log into the **Staff Portal** (`/login`) as `admin` / `admin123`.
+2. Navigate to **POS** or use the Embedded POS on Dashboard.
+3. Add multiple medicines (e.g. Paracetamol and Amoxicillin) to the POS cart.
+4. Complete checkout with Cash payment. Notice inventory batches are immediately deducted using **FEFO** (First-Expiry-First-Out).
+5. Click **Download Invoice** to generate a branded, multi-item PDF invoice with invoice number, GST, subtotal, and batch breakdown.
+
+### Flow 2: Online Prescription Order, OCR & Delivery OTP
+1. Open the **Customer Portal** (`/customer/login`), register or log in.
+2. Browse the **Catalog** and add a prescription-required medicine (Rx badge) to your cart.
+3. Proceed to **Checkout** (`/checkout`). Notice the **Place Order** button is automatically locked until a prescription file (PNG, JPG, or PDF) is attached.
+4. Upload a prescription file and submit the order.
+5. In the background, OCR extracts medication candidates into `prescription_ocr_results`.
+6. As Staff, open **Online Orders**, view the uploaded prescription pages in the secure viewer, and click **Approve Prescription**.
+7. Advance order status to **Processing**, then **Out for Delivery**. An OTP (One-Time Password) is generated and made visible only to the customer.
+8. Upon delivery, the courier inputs the OTP to mark the order **Delivered** and update COD status to **PAID**.
+
+### Flow 3: Purchase Receiving & Expiry Dashboard Visibility
+1. In the Staff Portal, navigate to **Purchases** (`/purchases`).
+2. Create or open a Pending purchase order from a registered Supplier.
+3. Mark the purchase order as **Received** and assign the supplier batch number and expiration date.
+4. Navigate to **Inventory & Expiry Intelligence** (`/expiry-intelligence`). The newly received batch is immediately visible, categorized under active stock, and monitored by near-expiry predictive alerts.
+
+### Flow 4: Automated Replenishment & Purchase Orders
+1. Navigate to **Replenishment Predictions** (`/replenishment`).
+2. Review automated 30-day demand forecasts, safety stocks, and reorder point suggestions.
+3. Select suggested medicines and click **Create Purchase Orders**.
+4. Draft purchase orders with linked suppliers and prefilled quantities are created instantly in the system.
+
 ## 📚 Documentation
 
 - **[PROJECT_COMPLETE.md](PROJECT_COMPLETE.md)** - Complete project overview and features
@@ -692,5 +804,6 @@ Developed with ❤️ for pharmacy management and academic excellence
 
 ---
 
-**© 2025 Medi-Flow Systems. All rights reserved.**#   M e d i _ F l o w  
+**© 2025 Medi-Flow Systems. All rights reserved.**#   M e d i _ F l o w 
+ 
  
