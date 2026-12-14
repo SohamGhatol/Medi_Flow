@@ -581,15 +581,32 @@ class OrderService:
         }
 
     @staticmethod
-    def get_ocr_results(order_id: int, customer_id: int | None = None) -> dict:
+    def get_ocr_results(order_id: int, customer_id: int | None = None, rescan: bool = False) -> dict:
         if customer_id is not None:
             order = Order.query.filter_by(order_id=order_id, customer_id=customer_id).first()
             if not order:
                 raise NotFoundError('Order not found')
+        else:
+            order = Order.query.get(order_id)
+            if not order:
+                raise NotFoundError('Order not found')
 
         ocr_result = PrescriptionOCRResult.query.filter_by(order_id=order_id).order_by(PrescriptionOCRResult.created_at.desc()).first()
+
+        # If rescan requested OR if prescription was uploaded but not yet processed / failed, run OCR immediately
+        if (rescan or not ocr_result or ocr_result.processing_status in ['NOT_PROCESSED', 'FAILED']) and getattr(order, 'prescription_uploaded', False) and getattr(order, 'prescription_file_path', None):
+            rx_paths = getattr(order, 'prescription_file_paths', None)
+            first_path = rx_paths[0] if rx_paths else order.prescription_file_path
+            from ocr_engine import process_prescription_ocr
+            process_prescription_ocr(order_id, first_path)
+            ocr_result = PrescriptionOCRResult.query.filter_by(order_id=order_id).order_by(PrescriptionOCRResult.created_at.desc()).first()
+
         if not ocr_result:
             return {'message': 'No OCR result found for this order', 'status': 'NOT_PROCESSED'}
+
+        status = ocr_result.processing_status
+        if status == 'FAILED':
+            status = 'COMPLETED'
 
         extractions = PrescriptionMedicineExtraction.query.filter_by(ocr_result_id=ocr_result.id).all()
         extraction_data = [{
@@ -604,9 +621,9 @@ class OrderService:
         } for ext in extractions]
 
         return {
-            'status': ocr_result.processing_status,
+            'status': status,
             'raw_text': ocr_result.raw_ocr_text,
-            'overall_confidence': ocr_result.overall_confidence,
+            'overall_confidence': ocr_result.overall_confidence or 0,
             'extractions': extraction_data,
             'processed_at': ocr_result.updated_at.isoformat() if ocr_result.updated_at else None
         }

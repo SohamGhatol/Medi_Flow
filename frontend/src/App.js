@@ -26,6 +26,7 @@ import OrderConfirmation from './components/OrderConfirmation';
 import CustomerDashboard from './components/CustomerDashboard';
 import OrderDetails from './components/OrderDetails';
 import OrderTracking from './components/OrderTracking';
+import CustomerProfile from './components/CustomerProfile';
 import NotFound from './components/common/NotFound';
 
 // Shared
@@ -95,6 +96,7 @@ function App() {
 
                     {/* Protected Customer Routes */}
                   <Route element={<CustomerRoute />}>
+                    <Route path="/customer/profile" element={<CustomerProfile />} />
                     <Route path="/cart" element={<ShoppingCart />} />
                     <Route path="/checkout" element={<Checkout />} />
                     <Route path="/order-confirmation" element={<OrderConfirmation />} />

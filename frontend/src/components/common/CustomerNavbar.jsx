@@ -84,7 +84,7 @@ const CustomerNavbar = () => {
           <div className="flex items-center space-x-2 sm:space-x-6">
             {isLoggedIn ? (
               <>
-                <Link to="/customer/dashboard" className="hidden sm:inline-flex items-center text-sm text-slate-600 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100 hover:bg-slate-100 hover:text-primary-600 transition-colors">
+                <Link to="/customer/profile" className="hidden sm:inline-flex items-center text-sm text-slate-600 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100 hover:bg-slate-100 hover:text-primary-600 transition-colors">
                   <svg className="w-4 h-4 text-slate-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                   </svg>

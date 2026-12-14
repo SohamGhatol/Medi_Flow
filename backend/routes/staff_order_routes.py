@@ -83,7 +83,16 @@ def review_prescription(current_user, order_id):
 @token_required
 def get_ocr_results(current_user, order_id):
     """Get the OCR results for a prescription order"""
-    data = OrderService.get_ocr_results(order_id)
+    rescan = request.args.get('rescan', '').lower() == 'true'
+    data = OrderService.get_ocr_results(order_id, rescan=rescan)
+    return jsonify(data), 200
+
+
+@staff_order_bp.route('/online-orders/<int:order_id>/ocr/rescan', methods=['POST'])
+@token_required
+def rescan_ocr_results(current_user, order_id):
+    """Force re-run AI OCR analysis on prescription"""
+    data = OrderService.get_ocr_results(order_id, rescan=True)
     return jsonify(data), 200
 
 

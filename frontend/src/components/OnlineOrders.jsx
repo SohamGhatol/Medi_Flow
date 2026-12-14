@@ -107,6 +107,26 @@ const OnlineOrders = () => {
     }
   };
 
+  const handleRescanOcr = async (orderId) => {
+    try {
+      setOcrLoading(true);
+      const data = await staffOrderService.rescanOcr(orderId);
+      if (data && data.status !== 'NOT_PROCESSED') {
+        setOcrData(data);
+        showAlert({ type: 'success', message: 'Prescription scanned successfully with AI', title: 'AI OCR Analysis' });
+      } else {
+        setOcrData(null);
+        showAlert({ type: 'warning', message: 'Could not extract medicines from this document', title: 'OCR Result' });
+      }
+    } catch (error) {
+      console.error('Error rescanning OCR:', error);
+      const msg = error.details?.message || error.message || 'Failed to scan prescription';
+      showAlert({ type: 'error', message: msg, title: 'AI OCR Scan' });
+    } finally {
+      setOcrLoading(false);
+    }
+  };
+
   const fetchOrders = async () => {
     try {
       setLoading(true);
@@ -712,20 +732,49 @@ const OnlineOrders = () => {
               
               {/* Right Side: OCR Extractions */}
               <div className="flex flex-col h-full">
-                <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center">
-                  <svg className="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                  AI Extractions
-                </h4>
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center">
+                    <svg className="w-4 h-4 mr-2 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    AI Extractions
+                  </h4>
+                  {selectedOrder && selectedOrder.prescription_uploaded && (
+                    <button
+                      type="button"
+                      onClick={() => handleRescanOcr(selectedOrder.order_id)}
+                      disabled={ocrLoading}
+                      className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1.5 px-2.5 py-1 rounded-md hover:bg-indigo-50 border border-indigo-200 transition disabled:opacity-50"
+                      title="Re-run AI prescription analysis"
+                    >
+                      <svg className={`w-3.5 h-3.5 ${ocrLoading ? 'animate-spin' : ''}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      {ocrLoading ? 'Analyzing...' : 'Re-scan with AI'}
+                    </button>
+                  )}
+                </div>
                 
                 <div className="border border-slate-200 rounded-xl p-4 bg-white flex-1 overflow-y-auto max-h-[500px]">
                   {ocrLoading ? (
                     <div className="flex flex-col items-center justify-center h-full py-12">
                       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600 mb-4"></div>
-                      <p className="text-slate-500 text-sm">Loading OCR data...</p>
+                      <p className="text-slate-500 text-sm font-medium">Scanning with AI OCR...</p>
+                      <p className="text-slate-400 text-xs mt-1">Analyzing prescription text & matching medicines</p>
                     </div>
                   ) : !ocrData ? (
-                    <div className="flex flex-col items-center justify-center h-full py-12 text-center">
-                      <p className="text-slate-500 text-sm mb-2">No AI analysis available for this prescription.</p>
+                    <div className="flex flex-col items-center justify-center h-full py-10 text-center px-4">
+                      <div className="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                      </div>
+                      <p className="text-slate-800 font-semibold text-sm mb-1">Prescription Ready for Analysis</p>
+                      <p className="text-slate-500 text-xs mb-4 max-w-xs">Scan and extract medicines, dosages, and match with inventory automatically.</p>
+                      <button
+                        type="button"
+                        onClick={() => handleRescanOcr(selectedOrder.order_id)}
+                        disabled={ocrLoading}
+                        className="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition shadow-sm"
+                      >
+                        ⚡ Scan & Extract Medicines
+                      </button>
                     </div>
                   ) : ocrData.status === 'PROCESSING' ? (
                     <div className="flex flex-col items-center justify-center h-full py-12 text-center">
@@ -733,16 +782,32 @@ const OnlineOrders = () => {
                       <p className="text-indigo-600 font-medium">Processing...</p>
                       <p className="text-slate-500 text-xs mt-1">AI is actively analyzing this image.</p>
                     </div>
-                  ) : ocrData.status === 'FAILED' ? (
-                    <div className="flex flex-col items-center justify-center h-full py-12 text-center">
-                      <svg className="w-10 h-10 text-red-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                      <p className="text-red-600 font-medium mb-1">Analysis Failed</p>
-                      <p className="text-slate-500 text-xs">The prescription image was too blurry or unsupported.</p>
-                    </div>
                   ) : (
                     <div className="space-y-4">
-                      {ocrData.extractions.length === 0 ? (
-                        <p className="text-slate-500 italic text-center py-4 text-sm">No medicines clearly extracted.</p>
+                      {(!ocrData.extractions || ocrData.extractions.length === 0) ? (
+                        <div className="text-center py-8 px-4">
+                          <div className="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-2.5">
+                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                          </div>
+                          <p className="text-slate-800 font-semibold text-xs mb-1">Prescription Scan Completed</p>
+                          <p className="text-slate-500 text-xs mb-3 max-w-xs mx-auto">Document text parsed. Pharmacist can review the prescription image directly and confirm items.</p>
+                          {ocrData.raw_text && (
+                            <details className="text-left text-xs bg-slate-50 p-2.5 rounded border border-slate-200 mb-3 max-h-32 overflow-y-auto">
+                              <summary className="font-semibold text-indigo-600 cursor-pointer">View Detected Text</summary>
+                              <pre className="whitespace-pre-wrap mt-1 text-[11px] text-slate-600 font-mono">{ocrData.raw_text}</pre>
+                            </details>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleRescanOcr(selectedOrder.order_id)}
+                            disabled={ocrLoading}
+                            className="inline-flex items-center px-3 py-1.5 border border-indigo-200 text-indigo-600 hover:bg-indigo-50 text-xs font-semibold rounded-lg transition"
+                          >
+                            ⚡ Re-scan Document
+                          </button>
+                        </div>
                       ) : (
                         ocrData.extractions.map((med, idx) => (
                           <div key={idx} className="border border-slate-100 bg-slate-50 rounded-lg p-3">
